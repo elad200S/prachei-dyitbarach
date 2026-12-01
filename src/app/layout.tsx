@@ -13,6 +13,7 @@ import AccessibilityWidget from "@/components/layout/AccessibilityWidget";
 import CartDrawer from "@/components/cart/CartDrawer";
 import CartReminderBar from "@/components/cart/CartReminderBar";
 import SmoothScroll from "@/components/layout/SmoothScroll";
+import PageViewTracker from "@/components/analytics/PageViewTracker";
 import { SITE_URL, MAPS_URL, GOOGLE_REVIEW_URL } from "@/lib/contact";
 
 const heading = Frank_Ruhl_Libre({
@@ -101,6 +102,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CartReminderBar />
           </WishlistProvider>
         </CartProvider>
+        <PageViewTracker />
         <Analytics />
         <SpeedInsights />
       </body>

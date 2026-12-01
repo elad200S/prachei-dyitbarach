@@ -213,6 +213,18 @@ async function ensureSchema() {
       completed BOOLEAN NOT NULL DEFAULT false
     )
   `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS page_views (
+      id BIGSERIAL PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      path TEXT NOT NULL,
+      referrer_host TEXT,
+      device TEXT NOT NULL DEFAULT 'desktop',
+      visitor_id TEXT NOT NULL
+    )
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS page_views_created_at_idx ON page_views (created_at)`;
 }
 
 function withSchema<T>(fn: () => Promise<T>): Promise<T> {
@@ -450,5 +462,94 @@ export async function deleteProduct(slug: string): Promise<void> {
   return withSchema(async () => {
     const sql = getSql();
     await sql`DELETE FROM products WHERE slug = ${slug}`;
+  });
+}
+
+export interface PageViewInput {
+  path: string;
+  referrerHost: string | null;
+  device: "mobile" | "desktop";
+  visitorId: string;
+}
+
+export async function recordPageView(view: PageViewInput): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`
+      INSERT INTO page_views (path, referrer_host, device, visitor_id)
+      VALUES (${view.path}, ${view.referrerHost}, ${view.device}, ${view.visitorId})
+    `;
+  });
+}
+
+export interface TrafficStats {
+  today: { views: number; visitors: number };
+  week: { views: number; visitors: number };
+  month: { views: number; visitors: number };
+  daily: { day: string; views: number; visitors: number }[];
+  topPages: { path: string; views: number }[];
+  referrers: { host: string; views: number }[];
+  devices: { device: string; views: number }[];
+}
+
+// Day boundaries follow Israel time so "today" matches the owner's clock.
+const TZ = "Asia/Jerusalem";
+
+export async function getTrafficStats(): Promise<TrafficStats> {
+  return withSchema(async () => {
+    const sql = getSql();
+
+    const [totals] = await sql`
+      SELECT
+        count(*) FILTER (WHERE (created_at AT TIME ZONE ${TZ})::date = (now() AT TIME ZONE ${TZ})::date)::int AS today_views,
+        count(DISTINCT visitor_id) FILTER (WHERE (created_at AT TIME ZONE ${TZ})::date = (now() AT TIME ZONE ${TZ})::date)::int AS today_visitors,
+        count(*) FILTER (WHERE created_at > now() - interval '7 days')::int AS week_views,
+        count(DISTINCT visitor_id) FILTER (WHERE created_at > now() - interval '7 days')::int AS week_visitors,
+        count(*)::int AS month_views,
+        count(DISTINCT visitor_id)::int AS month_visitors
+      FROM page_views
+      WHERE created_at > now() - interval '30 days'
+    `;
+
+    const daily = await sql`
+      SELECT to_char((created_at AT TIME ZONE ${TZ})::date, 'YYYY-MM-DD') AS day,
+             count(*)::int AS views,
+             count(DISTINCT visitor_id)::int AS visitors
+      FROM page_views
+      WHERE created_at > now() - interval '14 days'
+      GROUP BY 1
+      ORDER BY 1 DESC
+    `;
+
+    const topPages = await sql`
+      SELECT path, count(*)::int AS views
+      FROM page_views
+      WHERE created_at > now() - interval '30 days'
+      GROUP BY path ORDER BY views DESC LIMIT 10
+    `;
+
+    const referrers = await sql`
+      SELECT coalesce(referrer_host, 'ישיר') AS host, count(*)::int AS views
+      FROM page_views
+      WHERE created_at > now() - interval '30 days'
+      GROUP BY 1 ORDER BY views DESC LIMIT 8
+    `;
+
+    const devices = await sql`
+      SELECT device, count(*)::int AS views
+      FROM page_views
+      WHERE created_at > now() - interval '30 days'
+      GROUP BY device ORDER BY views DESC
+    `;
+
+    return {
+      today: { views: totals.today_views, visitors: totals.today_visitors },
+      week: { views: totals.week_views, visitors: totals.week_visitors },
+      month: { views: totals.month_views, visitors: totals.month_visitors },
+      daily: daily as TrafficStats["daily"],
+      topPages: topPages as TrafficStats["topPages"],
+      referrers: referrers as TrafficStats["referrers"],
+      devices: devices as TrafficStats["devices"],
+    };
   });
 }

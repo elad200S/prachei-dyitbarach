@@ -27,6 +27,9 @@ export default async function AdminOrdersPage() {
             <Link href="/admin/products" className="text-sm text-ink/60 hover:text-ink">
               ניהול מוצרים ←
             </Link>
+            <Link href="/admin/traffic" className="text-sm text-ink/60 hover:text-ink">
+              תנועה באתר ←
+            </Link>
           </div>
         </div>
         <LogoutButton />

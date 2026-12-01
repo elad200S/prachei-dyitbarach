@@ -28,6 +28,9 @@ export default async function AdminCartsPage() {
             <Link href="/admin/products" className="text-sm text-ink/60 hover:text-ink">
               ניהול מוצרים ←
             </Link>
+            <Link href="/admin/traffic" className="text-sm text-ink/60 hover:text-ink">
+              תנועה באתר ←
+            </Link>
           </div>
         </div>
         <LogoutButton />
