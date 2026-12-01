@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { getTrafficStats } from "@/lib/db";
-import LogoutButton from "../LogoutButton";
+import AdminNav from "../AdminNav";
 
 export const dynamic = "force-dynamic";
 
@@ -29,23 +28,7 @@ export default async function AdminTrafficPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-12">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-ink">תנועה באתר</h1>
-          <div className="flex gap-4">
-            <Link href="/admin" className="text-sm text-ink/60 hover:text-ink">
-              ← ניהול הזמנות
-            </Link>
-            <Link href="/admin/carts" className="text-sm text-ink/60 hover:text-ink">
-              עגלות נטושות ←
-            </Link>
-            <Link href="/admin/products" className="text-sm text-ink/60 hover:text-ink">
-              ניהול מוצרים ←
-            </Link>
-          </div>
-        </div>
-        <LogoutButton />
-      </div>
+      <AdminNav active="traffic" />
 
       {dbError && (
         <p className="text-sm text-red-600 mb-6">

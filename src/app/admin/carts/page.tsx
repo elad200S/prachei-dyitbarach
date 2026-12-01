@@ -1,44 +1,60 @@
 import Link from "next/link";
-import { listAbandonedCarts } from "@/lib/db";
+import { listCartSessions } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
-import { toWhatsAppLink } from "@/lib/contact";
-import LogoutButton from "../LogoutButton";
+import AdminNav from "../AdminNav";
+import StatusBadge from "../StatusBadge";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminCartsPage() {
-  let carts: Awaited<ReturnType<typeof listAbandonedCarts>> = [];
-  let dbError = false;
+export default async function AdminCartsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { status = "all" } = await searchParams;
 
+  let carts: Awaited<ReturnType<typeof listCartSessions>> = [];
+  let dbError = false;
   try {
-    carts = await listAbandonedCarts();
+    carts = await listCartSessions();
   } catch {
     dbError = true;
   }
 
-  return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-12">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-ink">עגלות נטושות</h1>
-          <div className="flex gap-4">
-            <Link href="/admin" className="text-sm text-ink/60 hover:text-ink">
-              ← ניהול הזמנות
-            </Link>
-            <Link href="/admin/products" className="text-sm text-ink/60 hover:text-ink">
-              ניהול מוצרים ←
-            </Link>
-            <Link href="/admin/traffic" className="text-sm text-ink/60 hover:text-ink">
-              תנועה באתר ←
-            </Link>
-          </div>
-        </div>
-        <LogoutButton />
-      </div>
+  const pending = carts.filter((c) => !c.completed);
+  const done = carts.filter((c) => c.completed);
+  const shown = status === "pending" ? pending : status === "done" ? done : carts;
 
-      <p className="text-sm text-ink/60 mb-6">
-        לקוחות שהתחילו למלא פרטים בקופה אך לא השלימו הזמנה, ב-14 הימים האחרונים.
+  const tabs = [
+    { id: "all", label: "הכל", count: carts.length, href: "/admin/carts" },
+    { id: "pending", label: "ממתין", count: pending.length, href: "/admin/carts?status=pending" },
+    { id: "done", label: "הושלם", count: done.length, href: "/admin/carts?status=done" },
+  ];
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
+      <AdminNav active="carts" />
+
+      <p className="text-sm text-ink/60 mb-4">
+        לקוחות שהתחילו למלא פרטים בקופה, ב-30 הימים האחרונים. &quot;הושלם&quot; = הפכה להזמנה,
+        &quot;ממתין&quot; = עדיין לא.
       </p>
+
+      <div className="flex gap-2 mb-6">
+        {tabs.map((t) => (
+          <Link
+            key={t.id}
+            href={t.href}
+            className={`text-sm rounded-full px-4 py-1.5 border ${
+              status === t.id
+                ? "bg-accent border-accent text-white"
+                : "border-black/15 text-ink/70 hover:border-accent"
+            }`}
+          >
+            {t.label} · {t.count}
+          </Link>
+        ))}
+      </div>
 
       {dbError && (
         <p className="text-sm text-red-600 mb-6">
@@ -46,45 +62,50 @@ export default async function AdminCartsPage() {
         </p>
       )}
 
-      {!dbError && carts.length === 0 && (
-        <p className="text-ink/60 text-sm">אין עגלות נטושות כרגע.</p>
-      )}
+      {!dbError && shown.length === 0 && <p className="text-ink/60 text-sm">אין עגלות להצגה.</p>}
 
-      {carts.length > 0 && (
-        <div className="space-y-4">
-          {carts.map((cart) => {
-            const items = cart.items
-              .map((item) => `${item.title} (${item.sizeLabel}) ×${item.quantity}`)
-              .join(", ");
-            const message = `היי ${cart.sender_name ?? ""}, שמנו לב שהתחלת להזמין זר אצלנו ולא הספקת לסיים 🌸 אפשר לעזור להשלים את ההזמנה?`;
-            const whatsapp = cart.sender_phone ? toWhatsAppLink(cart.sender_phone, message) : null;
-
-            return (
-              <div key={cart.id} className="border border-black/10 p-4 flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0 space-y-1">
-                  <p className="text-ink font-medium">{cart.sender_name || "ללא שם"}</p>
-                  <p className="text-sm text-ink/70" dir="ltr">
-                    {[cart.sender_phone, cart.sender_email].filter(Boolean).join(" · ")}
-                  </p>
-                  <p className="text-sm text-ink/60">{items || "עגלה ללא פריטים"}</p>
-                  <p className="text-xs text-ink/40">עודכן לאחרונה: {formatDateTime(cart.updated_at)}</p>
-                </div>
-                <div className="text-end shrink-0 space-y-2">
-                  <p className="text-ink font-medium">{cart.subtotal} ₪</p>
-                  {whatsapp && (
-                    <a
-                      href={whatsapp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-block bg-ink text-paper text-xs tracked-xs uppercase px-4 py-2 hover:bg-ink/85 transition-colors"
+      {shown.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border border-black/10">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-black/[0.03] text-ink/60">
+                <th className="text-right font-normal py-3 px-3">לקוח</th>
+                <th className="text-right font-normal py-3 px-3">פריטים</th>
+                <th className="text-right font-normal py-3 px-3">עודכן</th>
+                <th className="text-right font-normal py-3 px-3">סכום</th>
+                <th className="text-right font-normal py-3 px-3">סטטוס</th>
+                <th className="py-3 px-3" />
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((c) => (
+                <tr key={c.id} className="border-t border-black/10 hover:bg-black/[0.02]">
+                  <td className="py-3 px-3">
+                    <p className="text-ink">{c.sender_name || "ללא שם"}</p>
+                    <p className="text-xs text-ink/50" dir="ltr">
+                      {c.sender_phone || c.sender_email}
+                    </p>
+                  </td>
+                  <td className="py-3 px-3 text-ink/70">
+                    {c.items.reduce((s, i) => s + i.quantity, 0)}
+                  </td>
+                  <td className="py-3 px-3 text-ink/70">{formatDateTime(c.updated_at)}</td>
+                  <td className="py-3 px-3 text-ink">{c.subtotal} ₪</td>
+                  <td className="py-3 px-3">
+                    <StatusBadge done={c.completed} />
+                  </td>
+                  <td className="py-3 px-3 text-end">
+                    <Link
+                      href={`/admin/carts/${c.id}`}
+                      className="text-accent hover:underline whitespace-nowrap"
                     >
-                      פנייה בוואטסאפ
-                    </a>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                      צפייה בפריטים ←
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

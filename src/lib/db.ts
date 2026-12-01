@@ -350,6 +350,28 @@ export async function listAbandonedCarts(): Promise<CartSession[]> {
   });
 }
 
+// Every saved cart from the last 30 days (completed and still pending), newest first.
+export async function listCartSessions(): Promise<CartSession[]> {
+  return withSchema(async () => {
+    const sql = getSql();
+    const rows = await sql`
+      SELECT * FROM cart_sessions
+      WHERE jsonb_array_length(items) > 0
+        AND updated_at > now() - interval '30 days'
+      ORDER BY updated_at DESC
+    `;
+    return rows as CartSession[];
+  });
+}
+
+export async function getCartSession(id: string): Promise<CartSession | null> {
+  return withSchema(async () => {
+    const sql = getSql();
+    const rows = await sql`SELECT * FROM cart_sessions WHERE id = ${id}`;
+    return (rows[0] as CartSession) ?? null;
+  });
+}
+
 // Row shape uses snake_case columns; the rest of the app works with the
 // camelCase Product type from lib/types.ts.
 function mapProductRow(row: {
