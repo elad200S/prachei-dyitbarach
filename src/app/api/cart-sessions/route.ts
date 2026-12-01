@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { pushToCrm } from "@/lib/crmSync";
 import { upsertCartSession, type OrderItem } from "@/lib/db";
 
 export async function POST(request: Request) {
@@ -23,6 +24,21 @@ export async function POST(request: Request) {
       city,
       items: items as OrderItem[],
       subtotal,
+    });
+    await pushToCrm({
+      carts: [
+        {
+          external_id: id,
+          customer_name: senderName ?? null,
+          customer_phone: senderPhone ?? null,
+          customer_email: senderEmail ?? null,
+          city: city ?? null,
+          subtotal,
+          completed: false,
+          items: items as OrderItem[],
+          updated_at: new Date().toISOString(),
+        },
+      ],
     });
     return NextResponse.json({ ok: true });
   } catch (error) {

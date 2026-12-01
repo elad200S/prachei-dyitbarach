@@ -3,6 +3,7 @@ import { listOrders } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import AdminNav from "./AdminNav";
 import StatusBadge from "./StatusBadge";
+import SyncCrmButton from "./SyncCrmButton";
 
 export const dynamic = "force-dynamic";
 
@@ -97,6 +98,8 @@ export default async function AdminOrdersPage({
           </div>
         ))}
       </div>
+
+      <SyncCrmButton />
 
       {pendingCount > 0 && (
         <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-4 py-3 mb-6">
