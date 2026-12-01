@@ -8,7 +8,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   const store = await cookies();
   const session = await readSessionToken(store.get(SESSION_COOKIE)?.value, process.env.ADMIN_SESSION_SECRET);
   if (!session) return null;
-  if (session.email === "legacy") return session;
+  if (session.email === "legacy" || session.email === "crm") return session;
 
   // A removed or demoted user loses access immediately, not when the token expires.
   const user = await getAdminUserByEmail(session.email);

@@ -68,3 +68,24 @@ export async function readSessionToken(
     return null;
   }
 }
+
+// One-time-style login token minted by the CRM (signed with the site's CRM key).
+// Format: base64url(JSON {x: expiryMs}) + "." + base64url(HMAC-SHA256). Lives ~60s.
+export async function verifySsoToken(token: string | null, key: string | undefined): Promise<boolean> {
+  if (!token || !key) return false;
+  const [payload, sig] = token.split(".");
+  if (!payload || !sig) return false;
+  try {
+    const ok = await crypto.subtle.verify(
+      "HMAC",
+      await hmacKey(key),
+      fromB64Url(sig) as BufferSource,
+      encoder.encode(payload),
+    );
+    if (!ok) return false;
+    const data = JSON.parse(new TextDecoder().decode(fromB64Url(payload)));
+    return data.v === "sso" && typeof data.x === "number" && data.x > Date.now() && data.x < Date.now() + 5 * 60 * 1000;
+  } catch {
+    return false;
+  }
+}
