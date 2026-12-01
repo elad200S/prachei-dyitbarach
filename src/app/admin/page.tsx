@@ -1,46 +1,88 @@
 import Link from "next/link";
 import { listOrders } from "@/lib/db";
-import { formatDate } from "@/lib/format";
-import { getAdminSession } from "@/lib/adminAuth";
-import LogoutButton from "./LogoutButton";
+import { formatDateTime } from "@/lib/format";
+import AdminNav from "./AdminNav";
+import StatusBadge from "./StatusBadge";
+import SyncCrmButton from "./SyncCrmButton";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminOrdersPage() {
-  const session = await getAdminSession().catch(() => null);
+// YYYY-MM-DD in Israel time, so "today" matches the florist's day.
+const dayKey = (d: string | Date) =>
+  new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+
+const money = (n: number) => `${Math.round(n).toLocaleString("he-IL")} ₪`;
+
+type SearchParams = { status?: string; q?: string; from?: string; to?: string };
+
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const { status = "all", q = "", from = "", to = "" } = await searchParams;
+
   let orders: Awaited<ReturnType<typeof listOrders>> = [];
   let dbError = false;
-
   try {
     orders = await listOrders();
   } catch {
     dbError = true;
   }
 
+  // Summary numbers (always over all orders, not the filtered view).
+  const today = dayKey(new Date());
+  const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+  const todayCount = orders.filter((o) => dayKey(o.created_at) === today).length;
+  const weekCount = orders.filter((o) => new Date(o.created_at).getTime() >= weekAgo).length;
+  const revenue = orders.reduce((s, o) => s + o.total, 0);
+  const avg = orders.length ? revenue / orders.length : 0;
+  const pendingCount = orders.filter((o) => !o.fulfilled).length;
+  const doneCount = orders.length - pendingCount;
+  const customers = new Set(orders.map((o) => o.sender_phone)).size;
+
+  const stats = [
+    { label: "הזמנות היום", value: todayCount },
+    { label: "הזמנות השבוע", value: weekCount },
+    { label: 'סה"כ הכנסות', value: money(revenue) },
+    { label: "ערך הזמנה ממוצע", value: money(avg) },
+    { label: 'סה"כ הזמנות', value: orders.length },
+    { label: "לקוחות שונים", value: customers },
+  ];
+
+  const needle = q.trim().toLowerCase();
+  const filtered = orders.filter((o) => {
+    if (status === "pending" && o.fulfilled) return false;
+    if (status === "done" && !o.fulfilled) return false;
+    const key = dayKey(o.created_at);
+    if (from && key < from) return false;
+    if (to && key > to) return false;
+    if (needle) {
+      const hay =
+        `${o.id} ${o.sender_name} ${o.sender_phone} ${o.sender_email} ${o.recipient_name}`.toLowerCase();
+      if (!hay.includes(needle)) return false;
+    }
+    return true;
+  });
+
+  const tabs = [
+    { id: "all", label: "הכל", count: orders.length },
+    { id: "pending", label: "ממתין", count: pendingCount },
+    { id: "done", label: "הושלם", count: doneCount },
+  ];
+  const tabHref = (id: string) => {
+    const p = new URLSearchParams();
+    if (id !== "all") p.set("status", id);
+    if (q) p.set("q", q);
+    if (from) p.set("from", from);
+    if (to) p.set("to", to);
+    const qs = p.toString();
+    return qs ? `/admin?${qs}` : "/admin";
+  };
+
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-12">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-ink">ניהול הזמנות</h1>
-          <div className="flex gap-4">
-            <Link href="/admin/carts" className="text-sm text-ink/60 hover:text-ink">
-              עגלות נטושות ←
-            </Link>
-            <Link href="/admin/products" className="text-sm text-ink/60 hover:text-ink">
-              ניהול מוצרים ←
-            </Link>
-            <Link href="/admin/traffic" className="text-sm text-ink/60 hover:text-ink">
-              תנועה באתר ←
-            </Link>
-            {session?.role === "admin" && (
-              <Link href="/admin/users" className="text-sm text-ink/60 hover:text-ink">
-                משתמשים והרשאות ←
-              </Link>
-            )}
-          </div>
-        </div>
-        <LogoutButton />
-      </div>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
+      <AdminNav active="orders" />
 
       {dbError && (
         <p className="text-sm text-red-600 mb-6">
@@ -48,43 +90,106 @@ export default async function AdminOrdersPage() {
         </p>
       )}
 
-      {!dbError && orders.length === 0 && <p className="text-ink/60 text-sm">עדיין אין הזמנות.</p>}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-xl border border-black/10 p-4">
+            <p className="text-xs text-ink/60">{s.label}</p>
+            <p className="text-xl font-semibold text-ink mt-1">{s.value}</p>
+          </div>
+        ))}
+      </div>
 
-      {orders.length > 0 && (
-        <div className="overflow-x-auto border border-black/10">
+      <SyncCrmButton />
+
+      {pendingCount > 0 && (
+        <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-4 py-3 mb-6">
+          יש {pendingCount} הזמנות שממתינות לטיפול
+        </p>
+      )}
+
+      <div className="flex gap-2 mb-4">
+        {tabs.map((t) => (
+          <Link
+            key={t.id}
+            href={tabHref(t.id)}
+            className={`text-sm rounded-full px-4 py-1.5 border ${
+              status === t.id
+                ? "bg-accent border-accent text-white"
+                : "border-black/15 text-ink/70 hover:border-accent"
+            }`}
+          >
+            {t.label} · {t.count}
+          </Link>
+        ))}
+      </div>
+
+      <form className="flex flex-wrap items-end gap-3 mb-6">
+        {status !== "all" && <input type="hidden" name="status" value={status} />}
+        <div className="flex-1 min-w-[200px]">
+          <label className="block text-xs text-ink/60 mb-1">חיפוש</label>
+          <input
+            name="q"
+            defaultValue={q}
+            placeholder="שם, טלפון, אימייל או מספר הזמנה"
+            className="input w-full"
+          />
+        </div>
+        <div>
+          <label className="block text-xs text-ink/60 mb-1">מתאריך</label>
+          <input type="date" name="from" defaultValue={from} className="input" />
+        </div>
+        <div>
+          <label className="block text-xs text-ink/60 mb-1">עד תאריך</label>
+          <input type="date" name="to" defaultValue={to} className="input" />
+        </div>
+        <button className="rounded-lg bg-accent text-white text-sm px-6 py-3">חיפוש</button>
+        {(q || from || to) && (
+          <Link
+            href={status !== "all" ? `/admin?status=${status}` : "/admin"}
+            className="text-sm text-ink/60 py-3"
+          >
+            נקה
+          </Link>
+        )}
+      </form>
+
+      {!dbError && filtered.length === 0 && (
+        <p className="text-ink/60 text-sm">לא נמצאו הזמנות.</p>
+      )}
+
+      {filtered.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border border-black/10">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-black/[0.03] text-ink/60">
-                <th className="text-right font-normal py-2.5 px-3">#</th>
-                <th className="text-right font-normal py-2.5 px-3">תאריך הזמנה</th>
-                <th className="text-right font-normal py-2.5 px-3">שולח/ת</th>
-                <th className="text-right font-normal py-2.5 px-3">עיר</th>
-                <th className="text-right font-normal py-2.5 px-3">תאריך משלוח</th>
-                <th className="text-right font-normal py-2.5 px-3">סה&quot;כ</th>
-                <th className="text-right font-normal py-2.5 px-3">סטטוס</th>
+                <th className="text-right font-normal py-3 px-3">#</th>
+                <th className="text-right font-normal py-3 px-3">לקוח</th>
+                <th className="text-right font-normal py-3 px-3">תאריך ושעה</th>
+                <th className="text-right font-normal py-3 px-3">סכום</th>
+                <th className="text-right font-normal py-3 px-3">סטטוס</th>
+                <th className="py-3 px-3" />
               </tr>
             </thead>
             <tbody>
-              {orders.map((order) => (
-                <tr key={order.id} className="border-t border-black/10 hover:bg-black/[0.02]">
-                  <td className="py-2.5 px-3">
-                    <Link href={`/admin/orders/${order.id}`} className="text-ink hover:underline">
-                      {order.id}
-                    </Link>
+              {filtered.map((o) => (
+                <tr key={o.id} className="border-t border-black/10 hover:bg-black/[0.02]">
+                  <td className="py-3 px-3 font-medium">#{o.id}</td>
+                  <td className="py-3 px-3">
+                    <p className="text-ink">{o.sender_name}</p>
+                    <p className="text-xs text-ink/50">{o.city}</p>
                   </td>
-                  <td className="py-2.5 px-3 text-ink/70">{formatDate(order.created_at)}</td>
-                  <td className="py-2.5 px-3 text-ink">{order.sender_name}</td>
-                  <td className="py-2.5 px-3 text-ink/70">{order.city}</td>
-                  <td className="py-2.5 px-3 text-ink/70">{formatDate(order.delivery_date)}</td>
-                  <td className="py-2.5 px-3 text-ink">{order.total} ₪</td>
-                  <td className="py-2.5 px-3">
-                    <span
-                      className={`text-[11px] tracked-xs uppercase px-2 py-1 ${
-                        order.fulfilled ? "bg-black/5 text-ink/60" : "bg-ink text-paper"
-                      }`}
+                  <td className="py-3 px-3 text-ink/70">{formatDateTime(o.created_at)}</td>
+                  <td className="py-3 px-3 text-ink">{money(o.total)}</td>
+                  <td className="py-3 px-3">
+                    <StatusBadge done={o.fulfilled} />
+                  </td>
+                  <td className="py-3 px-3 text-end">
+                    <Link
+                      href={`/admin/orders/${o.id}`}
+                      className="text-accent hover:underline whitespace-nowrap"
                     >
-                      {order.fulfilled ? "בוצע" : "חדש"}
-                    </span>
+                      צפייה בפריטים ←
+                    </Link>
                   </td>
                 </tr>
               ))}

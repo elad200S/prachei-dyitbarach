@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrder } from "@/lib/db";
@@ -23,7 +24,7 @@ export default async function AdminOrderDetailPage({
   return (
     <div className="mx-auto max-w-2xl px-4 sm:px-6 py-12">
       <Link href="/admin" className="text-sm text-ink/60 hover:text-ink">
-        ← חזרה לרשימת ההזמנות
+        ← חזרה להזמנות
       </Link>
 
       <div className="flex items-center justify-between mt-4 mb-8">
@@ -68,16 +69,29 @@ export default async function AdminOrderDetailPage({
 
         <section>
           <p className="text-[11px] tracked-xs uppercase text-ink/50 mb-2">פריטים</p>
-          <ul className="space-y-2">
+          <ul className="space-y-4">
             {order.items.map((item, i) => (
-              <li key={i} className="text-ink">
-                {item.title} · {item.sizeLabel} · כמות {item.quantity}
-                {item.addOns.length > 0 && (
-                  <span className="text-ink/60"> · תוספות: {item.addOns.map((a) => a.label).join(", ")}</span>
+              <li key={i} className="flex gap-3">
+                {item.image && (
+                  <div className="relative w-14 h-16 shrink-0 rounded-md overflow-hidden bg-neutral-100">
+                    <Image src={item.image} alt={item.title} fill sizes="56px" className="object-cover" />
+                  </div>
                 )}
-                {item.cardMessage && (
-                  <div className="text-ink/70 text-sm mt-1">✍️ ברכה: {item.cardMessage}</div>
-                )}
+                <div className="flex-1">
+                  <p className="text-ink font-medium">{item.title}</p>
+                  <p className="text-ink/60">
+                    {item.sizeLabel} · כמות {item.quantity}
+                  </p>
+                  {item.addOns.length > 0 && (
+                    <p className="text-ink/60">תוספות: {item.addOns.map((a) => a.label).join(", ")}</p>
+                  )}
+                  {item.cardMessage && (
+                    <p className="text-ink/70 mt-1">✍️ ברכה: {item.cardMessage}</p>
+                  )}
+                </div>
+                <span className="text-ink shrink-0">
+                  {(item.basePrice + item.addOns.reduce((s, a) => s + a.price, 0)) * item.quantity} ₪
+                </span>
               </li>
             ))}
           </ul>

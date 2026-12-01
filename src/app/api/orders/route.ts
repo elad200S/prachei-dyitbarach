@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createOrder, markCartSessionCompleted, type OrderItem } from "@/lib/db";
+import { orderToCrm, pushToCrm } from "@/lib/crmSync";
 import { sendCustomerConfirmationEmail, sendOrderNotificationEmail } from "@/lib/email";
 
 export async function POST(request: Request) {
@@ -81,6 +82,28 @@ export async function POST(request: Request) {
         console.error("Failed to mark cart session completed", cartError);
       }
     }
+
+    // Mirror to the CRM: the order itself, and its cart marked completed.
+    await pushToCrm({
+      orders: [orderToCrm(order)],
+      ...(typeof cartSessionId === "string" && cartSessionId
+        ? {
+            carts: [
+              {
+                external_id: cartSessionId,
+                customer_name: order.sender_name,
+                customer_phone: order.sender_phone,
+                customer_email: order.sender_email,
+                city: order.city,
+                subtotal: order.total - order.delivery_cost,
+                completed: true,
+                items: order.items,
+                updated_at: new Date().toISOString(),
+              },
+            ],
+          }
+        : {}),
+    });
 
     return NextResponse.json({ id: order.id });
   } catch (error) {
