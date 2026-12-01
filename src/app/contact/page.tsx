@@ -1,4 +1,5 @@
 import { CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_URL, MAPS_URL } from "@/lib/contact";
+import ContactForm from "@/components/ContactForm";
 
 export default function ContactPage() {
   return (
@@ -27,6 +28,13 @@ export default function ContactPage() {
       >
         שלחו לנו הודעה בוואטסאפ
       </a>
+
+      <div className="mt-12 text-right">
+        <h2 className="font-serif text-2xl text-ink mb-4 text-center">או השאירו פרטים ונחזור אליכם</h2>
+        <div className="mx-auto max-w-md">
+          <ContactForm />
+        </div>
+      </div>
 
       <div className="mt-10">
         <iframe
