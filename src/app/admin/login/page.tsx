@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -17,7 +18,7 @@ export default function AdminLoginPage() {
     const res = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ email, password }),
     });
 
     setLoading(false);
@@ -37,9 +38,17 @@ export default function AdminLoginPage() {
       <h1 className="font-serif text-2xl text-ink mb-8 text-center">כניסת ניהול</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         <input
+          type="email"
+          autoFocus
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="אימייל"
+          dir="ltr"
+          className="input"
+        />
+        <input
           type="password"
           required
-          autoFocus
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="סיסמה"

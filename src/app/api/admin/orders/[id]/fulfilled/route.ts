@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { setOrderFulfilled } from "@/lib/db";
+import { isAdminRequest } from "@/lib/adminAuth";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!(await isAdminRequest())) {
+    return NextResponse.json({ error: "לא מורשה" }, { status: 401 });
+  }
+
   const { id } = await params;
   const { fulfilled } = await request.json().catch(() => ({ fulfilled: true }));
 

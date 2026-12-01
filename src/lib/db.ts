@@ -225,6 +225,16 @@ async function ensureSchema() {
     )
   `;
   await sql`CREATE INDEX IF NOT EXISTS page_views_created_at_idx ON page_views (created_at)`;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id SERIAL PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'owner',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `;
 }
 
 function withSchema<T>(fn: () => Promise<T>): Promise<T> {
@@ -551,5 +561,51 @@ export async function getTrafficStats(): Promise<TrafficStats> {
       referrers: referrers as TrafficStats["referrers"],
       devices: devices as TrafficStats["devices"],
     };
+  });
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  role: "admin" | "owner";
+  created_at: string;
+}
+
+export async function getAdminUserByEmail(
+  email: string,
+): Promise<(AdminUser & { password_hash: string }) | null> {
+  return withSchema(async () => {
+    const sql = getSql();
+    const rows = await sql`SELECT * FROM admin_users WHERE email = ${email.trim().toLowerCase()}`;
+    return (rows[0] as AdminUser & { password_hash: string }) ?? null;
+  });
+}
+
+export async function listAdminUsers(): Promise<AdminUser[]> {
+  return withSchema(async () => {
+    const sql = getSql();
+    const rows = await sql`SELECT id, email, role, created_at FROM admin_users ORDER BY created_at`;
+    return rows as AdminUser[];
+  });
+}
+
+export async function createAdminUser(
+  email: string,
+  passwordHash: string,
+  role: "admin" | "owner",
+): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`
+      INSERT INTO admin_users (email, password_hash, role)
+      VALUES (${email.trim().toLowerCase()}, ${passwordHash}, ${role})
+    `;
+  });
+}
+
+export async function deleteAdminUser(id: number): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`DELETE FROM admin_users WHERE id = ${id}`;
   });
 }

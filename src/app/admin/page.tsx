@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { listOrders } from "@/lib/db";
 import { formatDate } from "@/lib/format";
+import { getAdminSession } from "@/lib/adminAuth";
 import LogoutButton from "./LogoutButton";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOrdersPage() {
+  const session = await getAdminSession().catch(() => null);
   let orders: Awaited<ReturnType<typeof listOrders>> = [];
   let dbError = false;
 
@@ -30,6 +32,11 @@ export default async function AdminOrdersPage() {
             <Link href="/admin/traffic" className="text-sm text-ink/60 hover:text-ink">
               תנועה באתר ←
             </Link>
+            {session?.role === "admin" && (
+              <Link href="/admin/users" className="text-sm text-ink/60 hover:text-ink">
+                משתמשים והרשאות ←
+              </Link>
+            )}
           </div>
         </div>
         <LogoutButton />

@@ -1,16 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { readSessionToken, SESSION_COOKIE } from "@/lib/adminSession";
 
-export function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === "/admin/login") {
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (pathname === "/admin/login") {
     return NextResponse.next();
   }
 
-  const session = request.cookies.get("admin_session")?.value;
-  const sessionSecret = process.env.ADMIN_SESSION_SECRET;
+  const session = await readSessionToken(
+    request.cookies.get(SESSION_COOKIE)?.value,
+    process.env.ADMIN_SESSION_SECRET,
+  );
 
-  if (!sessionSecret || session !== sessionSecret) {
-    const loginUrl = new URL("/admin/login", request.url);
-    return NextResponse.redirect(loginUrl);
+  if (!session) {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+
+  // User management is for admins only.
+  if (pathname.startsWith("/admin/users") && session.role !== "admin") {
+    return NextResponse.redirect(new URL("/admin", request.url));
   }
 
   return NextResponse.next();
