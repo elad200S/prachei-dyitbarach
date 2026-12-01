@@ -235,6 +235,26 @@ async function ensureSchema() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT ''
+    )
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS leads (
+      id SERIAL PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      name TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL DEFAULT '',
+      message TEXT NOT NULL DEFAULT '',
+      source_path TEXT,
+      handled BOOLEAN NOT NULL DEFAULT false
+    )
+  `;
 }
 
 function withSchema<T>(fn: () => Promise<T>): Promise<T> {
@@ -641,5 +661,94 @@ export async function deleteAdminUser(id: number): Promise<void> {
   return withSchema(async () => {
     const sql = getSql();
     await sql`DELETE FROM admin_users WHERE id = ${id}`;
+  });
+}
+
+export interface SiteSettings {
+  business_name: string;
+  logo_url: string;
+  contact_phone: string;
+  contact_email: string;
+}
+
+const SETTING_KEYS: (keyof SiteSettings)[] = ["business_name", "logo_url", "contact_phone", "contact_email"];
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  return withSchema(async () => {
+    const sql = getSql();
+    const rows = await sql`SELECT key, value FROM site_settings`;
+    const settings: SiteSettings = { business_name: "", logo_url: "", contact_phone: "", contact_email: "" };
+    for (const row of rows as { key: string; value: string }[]) {
+      if ((SETTING_KEYS as string[]).includes(row.key)) {
+        settings[row.key as keyof SiteSettings] = row.value;
+      }
+    }
+    return settings;
+  });
+}
+
+export async function saveSiteSettings(update: Partial<SiteSettings>): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    for (const key of SETTING_KEYS) {
+      const value = update[key];
+      if (typeof value !== "string") continue;
+      await sql`
+        INSERT INTO site_settings (key, value) VALUES (${key}, ${value})
+        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+      `;
+    }
+  });
+}
+
+export interface Lead {
+  id: number;
+  created_at: string;
+  name: string;
+  phone: string;
+  email: string;
+  message: string;
+  source_path: string | null;
+  handled: boolean;
+}
+
+export interface NewLead {
+  name: string;
+  phone: string;
+  email: string;
+  message: string;
+  sourcePath: string | null;
+}
+
+// Returns false when the same contact already sent several messages very recently.
+export async function createLead(lead: NewLead): Promise<boolean> {
+  return withSchema(async () => {
+    const sql = getSql();
+    const [{ count }] = await sql`
+      SELECT count(*)::int AS count FROM leads
+      WHERE created_at > now() - interval '10 minutes'
+        AND ((${lead.phone} <> '' AND phone = ${lead.phone}) OR (${lead.email} <> '' AND email = ${lead.email}))
+    `;
+    if (count >= 3) return false;
+    await sql`
+      INSERT INTO leads (name, phone, email, message, source_path)
+      VALUES (${lead.name}, ${lead.phone}, ${lead.email}, ${lead.message}, ${lead.sourcePath})
+    `;
+    return true;
+  });
+}
+
+export async function listLeads(): Promise<Lead[]> {
+  return withSchema(async () => {
+    const sql = getSql();
+    const rows = await sql`SELECT * FROM leads ORDER BY created_at DESC LIMIT 500`;
+    return rows as Lead[];
+  });
+}
+
+export async function setLeadHandled(id: number, handled: boolean): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`UPDATE leads SET handled = ${handled} WHERE id = ${id}`;
   });
 }
