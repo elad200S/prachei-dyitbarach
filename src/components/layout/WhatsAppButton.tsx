@@ -1,14 +1,19 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
-import { WHATSAPP_URL } from "@/lib/contact";
+import { WHATSAPP_URL, productQuestionUrl } from "@/lib/contact";
 
 export default function WhatsAppButton() {
+  const slug = usePathname().match(/^\/products\/([^/]+)/)?.[1];
+
   return (
     <a
-      href={WHATSAPP_URL}
+      href={slug ? productQuestionUrl(slug) : WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="הזמנה בוואטסאפ"
-      className="fixed bottom-5 left-5 z-40 flex items-center justify-center w-12 h-12 rounded-full bg-ink text-paper shadow-lg hover:scale-105 transition-transform"
+      aria-label={slug ? "שאלה על המוצר בוואטסאפ" : "הזמנה בוואטסאפ"}
+      className={`fixed ${slug ? "bottom-24 md:bottom-5" : "bottom-5"} left-5 z-40 flex items-center justify-center w-12 h-12 rounded-full bg-ink text-paper shadow-lg hover:scale-105 transition-transform`}
     >
       <MessageCircle size={20} strokeWidth={1.4} />
     </a>

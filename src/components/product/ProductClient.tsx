@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import type { Product, Size } from "@/lib/types";
 import { addOns as allAddOns } from "@/lib/data";
 import { useCart } from "@/context/CartContext";
-import { WHATSAPP_URL } from "@/lib/contact";
+import { productQuestionUrl } from "@/lib/contact";
 import DeliveryStrip from "./DeliveryStrip";
 
 export default function ProductClient({ product }: { product: Product }) {
@@ -145,12 +145,12 @@ export default function ProductClient({ product }: { product: Product }) {
                 {added ? "נוסף לסל ✓" : `הוסיפו לסל · ${total} ₪`}
               </button>
               <a
-                href={WHATSAPP_URL}
+                href={productQuestionUrl(product.slug)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full text-center rounded-lg border border-accent text-accent py-3.5 text-sm font-medium hover:bg-accent hover:text-white transition-colors"
               >
-                הזמנה בוואטסאפ
+                שאלה על המוצר בוואטסאפ
               </a>
             </div>
           </div>

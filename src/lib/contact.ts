@@ -12,3 +12,8 @@ export function toWhatsAppLink(localPhone: string, text?: string) {
   const base = `https://wa.me/${intl}`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
+
+// WhatsApp question about a specific product, with a link back to it.
+export function productQuestionUrl(slug: string) {
+  return toWhatsAppLink(PHONE_LOCAL, `היי, יש לי שאלה לגבי המוצר הזה: ${SITE_URL}/products/${slug}`);
+}
