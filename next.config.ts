@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
+      // Product photos uploaded from the CRM.
+      {
+        protocol: "https",
+        hostname: "dgomvoppiqgwvbimjndz.supabase.co",
+        pathname: "/storage/v1/object/public/attachments/site-media/**",
+      },
     ],
   },
   turbopack: {

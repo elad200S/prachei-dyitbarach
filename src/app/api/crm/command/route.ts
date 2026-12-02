@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isSignedByCrm } from "@/lib/crmAuth";
 import { cartToCrm, orderToCrm, pushToCrm } from "@/lib/crmSync";
 import { pushAllToCrm } from "@/lib/crmFullSync";
+import { deleteProductFromCrm, listProductsForCrm, saveProductFromCrm } from "@/lib/crmProducts";
 import { getCartSession, getOrder, setCartSessionCompleted, setOrderFulfilled } from "@/lib/db";
 
 export const maxDuration = 60;
@@ -14,11 +15,20 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { action, id, value } = JSON.parse(raw);
+    const { action, id, value, data } = JSON.parse(raw);
 
     if (action === "resync") {
       const result = await pushAllToCrm();
       return NextResponse.json({ ok: result.ok }, { status: result.ok ? 200 : 502 });
+    }
+
+    if (action === "list_products") {
+      return NextResponse.json({ ok: true, ...(await listProductsForCrm()) });
+    }
+
+    if (action === "save_product" || action === "delete_product") {
+      const result = action === "save_product" ? await saveProductFromCrm(data) : await deleteProductFromCrm(String(id ?? ""));
+      return NextResponse.json({ ok: result.status === 200, error: result.error }, { status: result.status });
     }
 
     if (action === "set_order_fulfilled") {
