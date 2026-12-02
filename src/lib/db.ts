@@ -363,6 +363,13 @@ export async function markCartSessionCompleted(id: string): Promise<void> {
   });
 }
 
+export async function setCartSessionCompleted(id: string, completed: boolean): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`UPDATE cart_sessions SET completed = ${completed} WHERE id = ${id}`;
+  });
+}
+
 export async function listAllCartSessions(): Promise<CartSession[]> {
   return withSchema(async () => {
     const sql = getSql();
