@@ -76,7 +76,7 @@ export default function Footer() {
             ⭐ השאירו לנו ביקורת בגוגל
           </a>
           <p className="text-[11px] tracked-xs uppercase text-ink/50 mt-6 mb-2">אמצעי תשלום</p>
-          <p className="text-sm text-ink/70">ביט · אשראי · Apple Pay · Google Pay</p>
+          <p className="text-sm text-ink/70">ביט · תיאום תשלום בוואטסאפ</p>
         </div>
       </div>
 

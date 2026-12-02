@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { deliveryZones, deliveryTimeSlots, RUSH_DELIVERY_COST } from "@/lib/data";
 import DeliveryDatePicker from "@/components/checkout/DeliveryDatePicker";
+import { PHONE_DISPLAY, PHONE_LOCAL, toWhatsAppLink } from "@/lib/contact";
 
 function CheckoutBackground() {
   return (
@@ -19,9 +20,7 @@ function CheckoutBackground() {
 
 const paymentOptions = [
   { id: "bit", label: "ביט" },
-  { id: "card", label: "אשראי" },
-  { id: "apple", label: "Apple Pay" },
-  { id: "google", label: "Google Pay" },
+  { id: "whatsapp", label: "תיאום תשלום בוואטסאפ" },
 ];
 
 export default function CheckoutPage() {
@@ -30,7 +29,7 @@ export default function CheckoutPage() {
   const [city, setCity] = useState(deliveryZones[0].city);
   const [deliveryDate, setDeliveryDate] = useState("");
   const [rushDelivery, setRushDelivery] = useState(false);
-  const [placed, setPlaced] = useState(false);
+  const [placed, setPlaced] = useState<{ id: number | string; total: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [senderName, setSenderName] = useState("");
@@ -146,6 +145,7 @@ export default function CheckoutPage() {
         return;
       }
 
+      const data = await res.json().catch(() => ({}));
       clearCart();
       // Rotate the id so a future cart from this browser doesn't try to update
       // a session already marked completed (and get silently ignored).
@@ -154,7 +154,7 @@ export default function CheckoutPage() {
         localStorage.setItem("cart_session_id", newId);
         cartSessionId.current = newId;
       } catch {}
-      setPlaced(true);
+      setPlaced({ id: data.id ?? "", total });
     } catch {
       setError("שגיאה בשליחת ההזמנה, נסו שוב.");
       setSubmitting(false);
@@ -171,6 +171,25 @@ export default function CheckoutPage() {
           <p className="text-ink/70 mt-4">
             שלחנו אישור למייל שלכם, ונשלח גם תמונה של הזר לפני המשלוח.
           </p>
+          <p className="text-ink mt-6">נשאר רק להסדיר את התשלום: {placed.total} ₪</p>
+          {payment === "bit" && (
+            <p className="text-ink/70 mt-2">
+              להעברה בביט: <span dir="ltr" className="font-medium text-ink">{PHONE_DISPLAY}</span>
+            </p>
+          )}
+          <a
+            href={toWhatsAppLink(
+              PHONE_LOCAL,
+              `היי, ביצעתי הזמנה באתר${placed.id ? ` (מספר ${placed.id})` : ""} על שם ${senderName}, בסך ${placed.total} ₪. ${
+                payment === "bit" ? "אשלם בביט." : "אשמח לתאם תשלום."
+              }`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-fit mx-auto mt-5 rounded-lg bg-[#1f8f4e] text-white px-8 py-3 font-medium hover:brightness-110 transition-all"
+          >
+            לתיאום תשלום בוואטסאפ
+          </a>
           <Link
             href="/"
             className="inline-block mt-8 rounded-lg bg-accent text-white px-8 py-3 hover:brightness-110 transition-all"
@@ -318,7 +337,7 @@ export default function CheckoutPage() {
 
         <section id="payment" className="scroll-mt-28">
           <h2 className="font-serif text-xl text-ink mb-4">אמצעי תשלום</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {paymentOptions.map((opt) => (
               <button
                 key={opt.id}
@@ -343,7 +362,7 @@ export default function CheckoutPage() {
           disabled={submitting}
           className="w-full rounded-lg bg-accent text-white py-4 text-lg font-medium hover:brightness-110 transition-all disabled:opacity-50"
         >
-          {submitting ? "שולח הזמנה..." : `לתשלום · ${total} ₪`}
+          {submitting ? "שולח הזמנה..." : `שליחת הזמנה · ${total} ₪`}
         </button>
       </form>
 

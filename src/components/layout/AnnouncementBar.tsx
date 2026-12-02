@@ -12,7 +12,7 @@ export default function AnnouncementBar() {
   const messages = [
     status?.message ?? "משלוח היום בחולון והסביבה",
     "צילום הזר לפני משלוח",
-    "תשלום מאובטח · מענה אישי בוואטסאפ",
+    "תשלום בביט או בתיאום בוואטסאפ · מענה אישי",
   ];
 
   useEffect(() => {
