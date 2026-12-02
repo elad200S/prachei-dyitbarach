@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isSignedByCrm } from "@/lib/crmAuth";
 import { cartToCrm, orderToCrm, pushToCrm } from "@/lib/crmSync";
 import { pushAllToCrm } from "@/lib/crmFullSync";
+import { runPanelCommand } from "@/lib/crmPanel";
 import { deleteProductFromCrm, listProductsForCrm, saveProductFromCrm } from "@/lib/crmProducts";
 import { getCartSession, getOrder, setCartSessionCompleted, setOrderFulfilled } from "@/lib/db";
 
@@ -52,6 +53,9 @@ export async function POST(request: Request) {
       const synced = cart ? await pushToCrm({ carts: [cartToCrm(cart)] }) : false;
       return NextResponse.json({ ok: true, synced });
     }
+
+    const panel = await runPanelCommand({ action, id, value, data });
+    if (panel) return NextResponse.json(panel.body, { status: panel.status });
 
     return NextResponse.json({ error: "unknown action" }, { status: 400 });
   } catch (error) {
