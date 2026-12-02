@@ -16,6 +16,7 @@ export default function ProductClient({ product }: { product: Product }) {
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
   const [cardText, setCardText] = useState("");
   const [added, setAdded] = useState(false);
+  const [activeImage, setActiveImage] = useState(0);
 
   const sizeOption = product.sizes.find((s) => s.size === selectedSize) ?? defaultSize;
 
@@ -155,20 +156,39 @@ export default function ProductClient({ product }: { product: Product }) {
           </div>
         </div>
 
-        {/* Scrollable image stack: shown first on mobile */}
-        <div className="order-first md:order-none flex flex-col">
-          {product.images.map((img, i) => (
-            <div key={img} className="relative w-full aspect-[4/5]">
-              <Image
-                src={img}
-                alt={product.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
-                priority={i === 0}
-              />
+        {/* Images: swipeable and first on mobile, stacked on desktop */}
+        <div className="order-first md:order-none relative min-w-0">
+          <div
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              // scrollLeft is negative in RTL
+              if (el.clientWidth) setActiveImage(Math.round(Math.abs(el.scrollLeft) / el.clientWidth));
+            }}
+            className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-col md:overflow-visible"
+          >
+            {product.images.map((img, i) => (
+              <div key={img} className="relative w-full shrink-0 snap-center snap-always aspect-[4/5]">
+                <Image
+                  src={img}
+                  alt={product.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover"
+                  priority={i === 0}
+                />
+              </div>
+            ))}
+          </div>
+          {product.images.length > 1 && (
+            <div className="md:hidden pointer-events-none absolute bottom-3 inset-x-0 flex justify-center gap-1.5">
+              {product.images.map((img, i) => (
+                <span
+                  key={img}
+                  className={`w-2 h-2 rounded-full shadow ${i === activeImage ? "bg-white" : "bg-white/50"}`}
+                />
+              ))}
             </div>
-          ))}
+          )}
         </div>
       </div>
 
