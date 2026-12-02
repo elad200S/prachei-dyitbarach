@@ -53,7 +53,7 @@ export default function ProductClient({ product }: { product: Product }) {
 
   return (
     <div className="pb-28 md:pb-0">
-      <div className="md:grid md:grid-cols-2">
+      <div className="flex flex-col md:grid md:grid-cols-2">
         {/* Sticky details */}
         <div className="md:sticky md:top-20 md:self-start">
           <div className="px-6 py-10 md:px-14 md:py-16 max-w-md md:ml-auto">
@@ -155,8 +155,8 @@ export default function ProductClient({ product }: { product: Product }) {
           </div>
         </div>
 
-        {/* Scrollable image stack */}
-        <div className="flex flex-col">
+        {/* Scrollable image stack: shown first on mobile */}
+        <div className="order-first md:order-none flex flex-col">
           {product.images.map((img, i) => (
             <div key={img} className="relative w-full aspect-[4/5]">
               <Image
