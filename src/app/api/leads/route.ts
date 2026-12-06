@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createLead } from "@/lib/db";
+import { sendLeadNotificationEmail } from "@/lib/leadEmail";
 
 const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
     if (!accepted) {
       return NextResponse.json({ error: "נשלחו הרבה פניות ברצף, נסו שוב בעוד כמה דקות" }, { status: 429 });
     }
+    await sendLeadNotificationEmail({ name, phone, email, message, sourcePath });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Failed to save lead", error);
