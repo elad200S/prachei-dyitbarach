@@ -50,8 +50,8 @@ export default function Footer() {
         <div>
           <p className="text-[11px] tracked-xs uppercase text-ink/50 mb-4">שעות פעילות</p>
           <ul className="space-y-2 text-sm text-ink/70">
-            <li>א׳-ה׳: 09:00–20:00</li>
-            <li>ו׳: 09:00–14:00</li>
+            <li>א׳-ה׳: 09:30–15:00 ו-16:00–20:00</li>
+            <li>ו׳: 08:00 עד שעה לפני כניסת השבת</li>
             <li>שבת: סגור</li>
           </ul>
         </div>

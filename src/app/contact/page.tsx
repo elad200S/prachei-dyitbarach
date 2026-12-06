@@ -15,8 +15,8 @@ export default function ContactPage() {
       <div className="mt-8">
         <p className="text-[11px] tracking-wide uppercase text-ink/50 mb-3">שעות פעילות</p>
         <ul className="space-y-1 text-ink/80 text-sm">
-          <li>א׳-ה׳: 09:00–20:00</li>
-          <li>ו׳: 09:00–14:00</li>
+          <li>א׳-ה׳: 09:30–15:00 ו-16:00–20:00</li>
+          <li>ו׳: 08:00 עד שעה לפני כניסת השבת</li>
           <li>שבת: סגור</li>
         </ul>
       </div>

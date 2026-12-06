@@ -13,13 +13,17 @@ import Logo from "./Logo";
 // everywhere else (shop filters, category page titles, etc.).
 const shortLabels: Partial<Record<string, string>> = {
   arrangement: "סידורי פרחים",
-  "chocolate-wine": "שוקולד ויין",
+  "chocolate-wine": "שוקולד ויינות",
   balloon: "בלונים",
 };
 
+const hiddenFromNav = new Set(["bride-bouquet", "car-decor", "head-wreath"]);
+
 const navLinks = [
   { href: "/shop", label: "כל המוצרים" },
-  ...productTypes.map((t) => ({ href: `/shop/${t.slug}`, label: shortLabels[t.slug] ?? t.title })),
+  { href: "/shop/seasonal", label: "פרחי העונה" },
+  ...productTypes.filter((t) => t.slug !== "seasonal" && !hiddenFromNav.has(t.slug)).map((t) => ({ href: `/shop/${t.slug}`, label: shortLabels[t.slug] ?? t.title })),
+  { href: "/shop/wedding", label: "מתחתנים" },
   { href: "/about", label: "אודות" },
   { href: "/contact", label: "צור קשר" },
 ];

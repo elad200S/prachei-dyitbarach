@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { deliveryZones, deliveryTimeSlots, RUSH_DELIVERY_COST } from "@/lib/data";
+import { COUPON_CODE, COUPON_PERCENT } from "@/lib/coupon";
 import DeliveryDatePicker from "@/components/checkout/DeliveryDatePicker";
 import { PHONE_DISPLAY, PHONE_LOCAL, toWhatsAppLink } from "@/lib/contact";
 
@@ -29,6 +30,9 @@ export default function CheckoutPage() {
   const [city, setCity] = useState(deliveryZones[0].city);
   const [deliveryDate, setDeliveryDate] = useState("");
   const [rushDelivery, setRushDelivery] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [couponApplied, setCouponApplied] = useState(false);
+  const [couponError, setCouponError] = useState("");
   const [placed, setPlaced] = useState<{ id: number | string; total: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -90,7 +94,8 @@ export default function CheckoutPage() {
   }, [senderName, senderPhone, senderEmail, city, items, subtotal]);
 
   const selectedZone = deliveryZones.find((z) => z.city === city) ?? deliveryZones[0];
-  const total = subtotal + selectedZone.cost + (rushDelivery ? RUSH_DELIVERY_COST : 0);
+  const discount = couponApplied ? Math.round((subtotal * COUPON_PERCENT) / 100) : 0;
+  const total = subtotal - discount + selectedZone.cost + (rushDelivery ? RUSH_DELIVERY_COST : 0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -122,7 +127,9 @@ export default function CheckoutPage() {
           deliveryDate,
           deliveryTime: form.get("deliveryTime"),
           rushDelivery,
-          paymentMethod: paymentOptions.find((p) => p.id === payment)?.label ?? payment,
+          paymentMethod:
+            (paymentOptions.find((p) => p.id === payment)?.label ?? payment) +
+            (couponApplied ? ` | קופון ${COUPON_CODE}: -${discount} ₪` : ""),
           items: items.map((item) => ({
             slug: item.slug,
             title: item.title,
@@ -402,6 +409,37 @@ export default function CheckoutPage() {
             <span>משלוח ({city})</span>
             <span>{selectedZone.cost > 0 ? `${selectedZone.cost} ₪` : "חינם"}</span>
           </div>
+          <div className="flex gap-2 py-1">
+            <input
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value)}
+              placeholder="קוד קופון"
+              dir="ltr"
+              className="input flex-1"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (couponInput.trim().toUpperCase() === COUPON_CODE) {
+                  setCouponApplied(true);
+                  setCouponError("");
+                } else {
+                  setCouponApplied(false);
+                  setCouponError("קוד לא תקין");
+                }
+              }}
+              className="px-4 border border-ink/30 text-ink hover:bg-black/5"
+            >
+              הפעל
+            </button>
+          </div>
+          {couponError && <p className="text-xs text-red-600">{couponError}</p>}
+          {couponApplied && (
+            <div className="flex justify-between text-accent">
+              <span>הנחת הרשמה ({COUPON_PERCENT}%)</span>
+              <span>-{discount} ₪</span>
+            </div>
+          )}
           {rushDelivery && (
             <div className="flex justify-between">
               <span>משלוח מהיר</span>

@@ -12,6 +12,7 @@ export default function DeliveryStrip() {
         <Truck size={16} className="text-accent shrink-0" />
         <span className="min-h-5">{status?.message ?? "משלוח עד הבית בחולון והסביבה"}</span>
       </p>
+      <p className="text-xs text-ink/60 mt-1 pr-6">להזמנות עם מינימום 3 שעות מראש, המשלוח מתבצע בתיאום מול בית העסק.</p>
       <p className="text-xs text-ink/60 mt-1 pr-6">
         {deliveryZones.map((z) => `${z.city} – ${z.costLabel}`).join(" · ")}
       </p>

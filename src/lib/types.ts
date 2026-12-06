@@ -6,7 +6,12 @@ export type ProductType =
   | "plant"
   | "giftset"
   | "balloon"
-  | "chocolate-wine";
+  | "chocolate-wine"
+  | "new-mom"
+  | "seasonal"
+  | "bride-bouquet"
+  | "car-decor"
+  | "head-wreath";
 
 export interface SizeOption {
   size: Size;

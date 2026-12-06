@@ -70,7 +70,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </button>
       </div>
       <div className="pt-3">
-        <h3 className="text-sm text-ink/70 line-clamp-1">{product.title}</h3>
+        <h3 className="text-base font-bold text-ink line-clamp-1">{product.title}</h3>
         <div className="flex items-baseline gap-2 mt-1">
           <p className="text-sm text-ink">החל מ-{product.startingPrice} ₪</p>
           {product.startingOriginalPrice && (

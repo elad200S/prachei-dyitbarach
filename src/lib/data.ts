@@ -6,11 +6,19 @@ const img = (id: string) =>
 export const productTypes: { slug: ProductType; title: string }[] = [
   { slug: "bouquet", title: "זרי פרחים" },
   { slug: "arrangement", title: "סידורי פרחים וקופסאות פרחים" },
-  { slug: "plant", title: "עציצים וצמחים" },
+  { slug: "plant", title: "עציצים" },
   { slug: "giftset", title: "מארזי מתנה" },
-  { slug: "balloon", title: "בלונים ועיצובי בלונים" },
-  { slug: "chocolate-wine", title: "שוקולדים, יין ותוספות למתנה" },
+  { slug: "balloon", title: "בלונים מעוצבים" },
+  { slug: "chocolate-wine", title: "שוקולדים, יינות ותוספות למתנה" },
+  { slug: "new-mom", title: "מתנה ליולדת" },
+  { slug: "seasonal", title: "פרחי העונה" },
+  { slug: "bride-bouquet", title: "זרי כלה" },
+  { slug: "car-decor", title: "קישוט רכב" },
+  { slug: "head-wreath", title: "זר לראש" },
 ];
+
+// Sub-categories shown under the "מתחתנים" hub page.
+export const weddingTypes = ["bride-bouquet", "car-decor", "head-wreath"] as const;
 
 export const categories: Category[] = [
   { slug: "roses", title: "ורדים", image: "/products/luxury-red-pink-roses.jpeg" },

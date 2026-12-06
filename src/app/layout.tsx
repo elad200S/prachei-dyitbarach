@@ -7,6 +7,7 @@ import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import AnnouncementBar from "@/components/layout/AnnouncementBar";
 import Header from "@/components/layout/Header";
+import WelcomePopup from "@/components/WelcomePopup";
 import Footer from "@/components/layout/Footer";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import AccessibilityWidget from "@/components/layout/AccessibilityWidget";
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <AccessibilityWidget />
             <CartDrawer />
             <CartReminderBar />
+            <WelcomePopup />
           </WishlistProvider>
         </CartProvider>
         <PageViewTracker />

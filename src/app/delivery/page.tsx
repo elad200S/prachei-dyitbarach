@@ -34,6 +34,11 @@ export default function DeliveryPage() {
       </section>
 
       <section>
+        <h2 className="font-serif text-lg text-ink mb-2">הזמנה מראש</h2>
+        <p>להזמנות עם מינימום 3 שעות מראש. המשלוח מתבצע בתיאום מול בית העסק.</p>
+      </section>
+
+      <section>
         <h2 className="font-serif text-lg text-ink mb-2">משלוח באותו היום</h2>
         <p>הזמנות שמתקבלות עד השעה 14:00 יוצאות לשליחות באותו היום, בכפוף לאזור החלוקה.</p>
       </section>
