@@ -30,17 +30,18 @@ export const categories: Category[] = [
   { slug: "lily", title: "לילי", image: "/products/white-lily-buds.jpeg" },
   { slug: "carnation", title: "ציפורן", image: img("1617265178200-facb3f9d8f37") },
   { slug: "hydrangea", title: "הידרנגיה", image: img("1447875569765-2b3db822bec9") },
+  { slug: "houseplants", title: "צמחי בית", image: "/categories/houseplant-icon.png" },
 ];
 
 export const categoryIcons: Category[] = [
-  { slug: "lily", title: "לילים", image: "/categories/lily-icon.png" },
-  { slug: "gerbera", title: "גרברות", image: "/categories/gerbera-icon.png" },
-  { slug: "orchids", title: "סחלבים", image: "/categories/orchid-icon.png" },
-  { slug: "peonies", title: "פיוניות", image: "/categories/peony-icon.png" },
-  { slug: "sunflowers", title: "חמניות", image: "/categories/sunflower-icon.png" },
-  { slug: "tulips", title: "טוליפנים", image: "/categories/tulip-icon.png" },
-  { slug: "roses", title: "ורדים", image: "/categories/rose-icon.png" },
-  { slug: "houseplants", title: "צמחי בית", image: "/categories/houseplant-icon.png" },
+  { slug: "chrysanthemum", title: "חרציות", image: "/categories/chrysanthemum-circle.png" },
+  { slug: "lily", title: "שושן צחור", image: "/categories/lily-circle.png" },
+  { slug: "orchids", title: "סחלב", image: "/categories/orchid-circle.png" },
+  { slug: "alstroemeria", title: "אלסטרומריה", image: "/categories/alstroemeria-circle.png" },
+  { slug: "gerbera", title: "גרברות", image: "/categories/gerbera-circle.png" },
+  { slug: "sunflowers", title: "חמנייה", image: "/categories/sunflower-circle.png" },
+  { slug: "roses", title: "ורדים", image: "/categories/rose-circle.png" },
+  { slug: "gypsophila", title: "גבסניות", image: "/categories/gypsophila-circle.png" },
 ];
 
 export const services: Service[] = [
