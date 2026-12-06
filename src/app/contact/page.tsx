@@ -3,9 +3,15 @@ import ContactForm from "@/components/ContactForm";
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-xl px-6 py-20 text-center">
-      <h1 className="font-serif text-3xl sm:text-4xl text-ink mb-6">צור קשר</h1>
-      <div className="hidden w-16 mx-auto mb-8" />
+    <div>
+      <div
+        className="relative flex h-44 sm:h-56 items-center justify-center bg-cover bg-center"
+        style={{ backgroundImage: "url(/stock/poppy-field.jpg)" }}
+      >
+        <div className="absolute inset-0 bg-black/35" />
+        <h1 className="relative font-serif font-bold text-4xl sm:text-5xl text-white">צור קשר</h1>
+      </div>
+    <div className="mx-auto max-w-xl px-6 py-14 text-center">
       <ul className="space-y-3 text-ink/80">
         <li>משה שרת 4, חולון</li>
         <li dir="ltr">{PHONE_DISPLAY}</li>
@@ -52,6 +58,7 @@ export default function ContactPage() {
           פתח בגוגל מפות
         </a>
       </div>
+    </div>
     </div>
   );
 }
