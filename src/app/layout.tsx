@@ -20,13 +20,13 @@ import { SITE_URL, MAPS_URL, GOOGLE_REVIEW_URL } from "@/lib/contact";
 const heading = Frank_Ruhl_Libre({
   variable: "--font-heading",
   subsets: ["hebrew", "latin"],
-  weight: ["300", "400", "500"],
+  weight: ["300", "400", "500", "700"],
 });
 
 const body = Heebo({
   variable: "--font-body",
   subsets: ["hebrew", "latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 const title = "פרחי ד' יתברך | זרים בעיצוב אישי בחולון";
