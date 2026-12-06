@@ -5,19 +5,12 @@ export default function SeasonBanner() {
     <section className="px-4 sm:px-10">
       <Link
         href="/shop/seasonal"
-        className="relative overflow-hidden mx-auto max-w-7xl block py-5 px-6 text-center bg-white"
-        style={{
-          backgroundImage: "url(/stock/tulip-bouquet.jpg)",
-          backgroundRepeat: "repeat-x",
-          backgroundSize: "auto 100%",
-          backgroundPosition: "center",
-          backgroundBlendMode: "multiply",
-        }}
+        className="relative overflow-hidden mx-auto max-w-7xl block py-8 px-6 text-center bg-cover"
+        style={{ backgroundImage: "url(/stock/tulip-bouquet.jpg)", backgroundPosition: "center 30%" }}
       >
-        <div className="relative inline-block rounded-xl bg-white/90 px-5 sm:px-8 py-3 shadow-sm">
-          <p className="text-[11px] tracking-wide uppercase text-accent mb-1">זר העונה</p>
-          <p className="font-serif font-bold text-xl sm:text-3xl text-accent whitespace-nowrap">זר טוליפנים רק החל מ-100 ₪</p>
-        </div>
+        <div className="absolute inset-0 bg-white/75" />
+        <p className="relative text-[11px] tracking-wide uppercase text-accent mb-2">זר העונה</p>
+        <p className="relative font-serif font-bold text-xl sm:text-3xl text-accent whitespace-nowrap">זר טוליפנים רק החל מ-100 ₪</p>
       </Link>
     </section>
   );
