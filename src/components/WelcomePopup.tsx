@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { COUPON_CODE, COUPON_PERCENT } from "@/lib/coupon";
 
-const DISMISSED_KEY = "welcome-popup-dismissed-at";
-const REGISTERED_KEY = "welcome-popup-registered";
-const COMEBACK_MS = 7 * 24 * 60 * 60 * 1000; // show again a week after closing without registering
+const DISMISSED_KEY = "welcome-popup-dismissed"; // sessionStorage: once per visit
+const REGISTERED_KEY = "welcome-popup-registered"; // localStorage: never again
 
 export default function WelcomePopup() {
   const [open, setOpen] = useState(false);
@@ -18,8 +17,7 @@ export default function WelcomePopup() {
   useEffect(() => {
     try {
       if (localStorage.getItem(REGISTERED_KEY)) return;
-      const dismissedAt = Number(localStorage.getItem(DISMISSED_KEY) ?? 0);
-      if (dismissedAt && Date.now() - dismissedAt < COMEBACK_MS) return;
+      if (sessionStorage.getItem(DISMISSED_KEY)) return;
     } catch {
       return;
     }
@@ -30,7 +28,7 @@ export default function WelcomePopup() {
   const close = () => {
     setOpen(false);
     try {
-      localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+      sessionStorage.setItem(DISMISSED_KEY, "1");
     } catch {}
   };
 
