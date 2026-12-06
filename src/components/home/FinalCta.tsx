@@ -6,10 +6,9 @@ export default function FinalCta() {
       className="relative py-16 md:py-24 text-center px-6 bg-cover bg-center"
       style={{ backgroundImage: "url(/stock/blossom.jpg)" }}
     >
-      <div className="absolute inset-0 bg-accent/80" />
       <div className="relative">
-        <h2 className="font-serif text-white text-3xl sm:text-4xl">רוצים זר בעיצוב אישי?</h2>
-        <p className="text-white/85 mt-4 max-w-md mx-auto">
+        <h2 className="font-serif font-bold text-white text-3xl sm:text-4xl [text-shadow:0_2px_12px_rgba(0,0,0,.55)]">רוצים זר בעיצוב אישי?</h2>
+        <p className="text-white font-medium mt-4 max-w-md mx-auto [text-shadow:0_1px_3px_rgba(0,0,0,.7),0_0_14px_rgba(0,0,0,.55)]">
           נתאים לכם זר מיוחד בדיוק לפי האירוע, התקציב והסטייל שאתם מחפשים
         </p>
         <a
