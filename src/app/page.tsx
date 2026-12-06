@@ -1,6 +1,7 @@
 import Hero from "@/components/home/Hero";
 import Advantages from "@/components/home/Advantages";
 import RecommendedTabs from "@/components/home/RecommendedTabs";
+import SeasonBanner from "@/components/home/SeasonBanner";
 import CategoryCircles from "@/components/home/CategoryCircles";
 import BestSellers from "@/components/home/BestSellers";
 import Testimonials from "@/components/home/Testimonials";
@@ -21,6 +22,7 @@ export default async function Home() {
       <Reveal><RecommendedTabs products={products} /></Reveal>
       <BestSellers products={products} />
       <Reveal><CategoryCircles /></Reveal>
+      <Reveal><SeasonBanner /></Reveal>
       <RecentlyViewed products={products} />
       <Reveal><Advantages /></Reveal>
       <Reveal><Testimonials /></Reveal>
