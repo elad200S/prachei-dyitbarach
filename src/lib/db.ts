@@ -330,6 +330,39 @@ export async function deleteOrder(id: number): Promise<void> {
   });
 }
 
+export async function getOrdersByIds(ids: number[]): Promise<Order[]> {
+  if (ids.length === 0) return [];
+  return withSchema(async () => {
+    const sql = getSql();
+    const rows = await sql`SELECT * FROM orders WHERE id = ANY(${ids})`;
+    return rows as Order[];
+  });
+}
+
+export async function setOrdersFulfilled(ids: number[], fulfilled: boolean): Promise<void> {
+  if (ids.length === 0) return;
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`UPDATE orders SET fulfilled = ${fulfilled} WHERE id = ANY(${ids})`;
+  });
+}
+
+export async function deleteOrders(ids: number[]): Promise<void> {
+  if (ids.length === 0) return;
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`DELETE FROM orders WHERE id = ANY(${ids})`;
+  });
+}
+
+export async function deleteProducts(slugs: string[]): Promise<void> {
+  if (slugs.length === 0) return;
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`DELETE FROM products WHERE slug = ANY(${slugs})`;
+  });
+}
+
 export interface CartSessionUpdate {
   id: string;
   senderName?: string;

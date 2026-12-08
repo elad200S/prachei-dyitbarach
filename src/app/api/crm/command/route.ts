@@ -4,7 +4,17 @@ import { cartToCrm, orderToCrm, pushToCrm } from "@/lib/crmSync";
 import { pushAllToCrm } from "@/lib/crmFullSync";
 import { runPanelCommand } from "@/lib/crmPanel";
 import { deleteProductFromCrm, listProductsForCrm, saveProductFromCrm } from "@/lib/crmProducts";
-import { deleteOrder, getCartSession, getOrder, setCartSessionCompleted, setOrderFulfilled } from "@/lib/db";
+import {
+  deleteOrder,
+  deleteOrders,
+  deleteProducts,
+  getCartSession,
+  getOrder,
+  getOrdersByIds,
+  setCartSessionCompleted,
+  setOrderFulfilled,
+  setOrdersFulfilled,
+} from "@/lib/db";
 
 export const maxDuration = 60;
 
@@ -51,6 +61,28 @@ export async function POST(request: Request) {
       await deleteOrder(orderId);
       const synced = await pushToCrm({ deleted_orders: [String(orderId)] });
       return NextResponse.json({ ok: true, synced });
+    }
+
+    // Bulk actions: up to 1000 ids per request.
+    if (action === "set_orders_fulfilled" || action === "delete_orders") {
+      const ids = (Array.isArray(data?.ids) ? data.ids : []).map(Number).filter(Number.isInteger).slice(0, 1000);
+      if (ids.length === 0) return NextResponse.json({ error: "no ids" }, { status: 400 });
+      if (action === "delete_orders") {
+        await deleteOrders(ids);
+        const synced = await pushToCrm({ deleted_orders: ids.map(String) });
+        return NextResponse.json({ ok: true, synced });
+      }
+      await setOrdersFulfilled(ids, Boolean(value));
+      const orders = await getOrdersByIds(ids);
+      const synced = await pushToCrm({ orders: orders.map(orderToCrm) });
+      return NextResponse.json({ ok: true, synced });
+    }
+
+    if (action === "delete_products") {
+      const slugs = (Array.isArray(data?.ids) ? data.ids : []).map(String).filter(Boolean).slice(0, 1000);
+      if (slugs.length === 0) return NextResponse.json({ error: "no ids" }, { status: 400 });
+      await deleteProducts(slugs);
+      return NextResponse.json({ ok: true });
     }
 
     if (action === "set_cart_completed") {
