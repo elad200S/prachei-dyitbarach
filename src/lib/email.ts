@@ -140,7 +140,7 @@ export async function sendOrderNotificationEmail(order: Order) {
   `;
 
   await resend.emails.send({
-    from: "הזמנות באתר <onboarding@resend.dev>",
+    from: "הזמנות באתר <orders@prachei-dyitbarach.co.il>",
     to,
     subject: `הזמנה חדשה מ-${order.sender_name} · ${order.total} ₪`,
     html: emailShell({
@@ -194,7 +194,7 @@ export async function sendCustomerConfirmationEmail(order: Order) {
   `;
 
   await resend.emails.send({
-    from: "פרחי ד' יתברך <onboarding@resend.dev>",
+    from: "פרחי ד' יתברך <orders@prachei-dyitbarach.co.il>",
     to: order.sender_email,
     subject: "ההזמנה שלך התקבלה 🌸",
     html: emailShell({

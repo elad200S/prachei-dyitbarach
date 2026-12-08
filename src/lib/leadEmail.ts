@@ -21,7 +21,7 @@ export async function sendLeadNotificationEmail(lead: NewLead) {
   try {
     const resend = new Resend(apiKey);
     await resend.emails.send({
-      from: "פניות באתר <onboarding@resend.dev>",
+      from: "פניות באתר <orders@prachei-dyitbarach.co.il>",
       to,
       subject: `פנייה חדשה מ-${lead.name.replace(/[\r\n]/g, " ")}`,
       html: `
