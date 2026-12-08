@@ -74,7 +74,7 @@ export function cartToCrm(c: CartSession): CrmCart {
   };
 }
 
-export async function pushToCrm(data: { orders?: CrmOrder[]; carts?: CrmCart[] }): Promise<boolean> {
+export async function pushToCrm(data: { orders?: CrmOrder[]; carts?: CrmCart[]; deleted_orders?: string[] }): Promise<boolean> {
   if (!crmConfigured()) return false;
   try {
     const res = await fetch(process.env.CRM_SYNC_URL as string, {

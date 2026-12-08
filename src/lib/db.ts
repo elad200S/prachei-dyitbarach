@@ -323,6 +323,13 @@ export async function setOrderFulfilled(id: number, fulfilled: boolean): Promise
   });
 }
 
+export async function deleteOrder(id: number): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`DELETE FROM orders WHERE id = ${id}`;
+  });
+}
+
 export interface CartSessionUpdate {
   id: string;
   senderName?: string;

@@ -4,7 +4,7 @@ import { cartToCrm, orderToCrm, pushToCrm } from "@/lib/crmSync";
 import { pushAllToCrm } from "@/lib/crmFullSync";
 import { runPanelCommand } from "@/lib/crmPanel";
 import { deleteProductFromCrm, listProductsForCrm, saveProductFromCrm } from "@/lib/crmProducts";
-import { getCartSession, getOrder, setCartSessionCompleted, setOrderFulfilled } from "@/lib/db";
+import { deleteOrder, getCartSession, getOrder, setCartSessionCompleted, setOrderFulfilled } from "@/lib/db";
 
 export const maxDuration = 60;
 
@@ -40,6 +40,16 @@ export async function POST(request: Request) {
       await setOrderFulfilled(orderId, Boolean(value));
       const order = await getOrder(orderId);
       const synced = order ? await pushToCrm({ orders: [orderToCrm(order)] }) : false;
+      return NextResponse.json({ ok: true, synced });
+    }
+
+    if (action === "delete_order") {
+      const orderId = Number(id);
+      if (!Number.isInteger(orderId) || !(await getOrder(orderId))) {
+        return NextResponse.json({ error: "not found" }, { status: 404 });
+      }
+      await deleteOrder(orderId);
+      const synced = await pushToCrm({ deleted_orders: [String(orderId)] });
       return NextResponse.json({ ok: true, synced });
     }
 
