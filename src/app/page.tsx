@@ -11,6 +11,10 @@ import RecentlyViewed from "@/components/RecentlyViewed";
 import FinalCta from "@/components/home/FinalCta";
 import { getProducts } from "@/lib/db";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
 export const dynamic = "force-dynamic";
 
 export default async function Home() {

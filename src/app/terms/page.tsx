@@ -1,5 +1,11 @@
 import PolicyPage from "@/components/layout/PolicyPage";
 
+export const metadata = {
+  title: "תקנון האתר | פרחי ד' יתברך",
+  description: "תקנון האתר של פרחי ד' יתברך: תנאי הזמנה, משלוחים ותשלום.",
+  alternates: { canonical: "/terms" },
+};
+
 export default function TermsPage() {
   return (
     <PolicyPage title="תקנון האתר">

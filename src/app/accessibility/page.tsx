@@ -3,6 +3,12 @@ import { CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_URL } from "@/lib/contact";
 
 const STATEMENT_DATE = "05/11/2026";
 
+export const metadata = {
+  title: "הצהרת נגישות | פרחי ד' יתברך",
+  description: "הצהרת הנגישות של אתר פרחי ד' יתברך ופרטי רכז הנגישות.",
+  alternates: { canonical: "/accessibility" },
+};
+
 export default function AccessibilityPage() {
   return (
     <PolicyPage title="הצהרת נגישות">

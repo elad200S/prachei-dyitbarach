@@ -1,6 +1,12 @@
 import { CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_URL, MAPS_URL } from "@/lib/contact";
 import ContactForm from "@/components/ContactForm";
 
+export const metadata = {
+  title: "צור קשר | פרחי ד' יתברך - חנות פרחים בחולון",
+  description: "משה שרת 4, חולון. טלפון, וואטסאפ ושעות פעילות של פרחי ד' יתברך. הזמנת זרים ומשלוחים בחולון והסביבה.",
+  alternates: { canonical: "/contact" },
+};
+
 export default function ContactPage() {
   return (
     <div>

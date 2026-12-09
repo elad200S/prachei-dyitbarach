@@ -1,3 +1,9 @@
+export const metadata = {
+  title: "אודות | פרחי ד' יתברך - חנות פרחים בוטיק בחולון",
+  description: "חנות פרחים בוטיק בחולון. זרים שנבחרים ונארזים ביד, פרחים טריים ומשלוח עד הבית. הכירו את פרחי ד' יתברך.",
+  alternates: { canonical: "/about" },
+};
+
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl px-6 py-20 text-center">

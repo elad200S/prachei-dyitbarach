@@ -1,6 +1,12 @@
 import PolicyPage from "@/components/layout/PolicyPage";
 import { deliveryZones } from "@/lib/data";
 
+export const metadata = {
+  title: "משלוחי פרחים בחולון והסביבה | פרחי ד' יתברך",
+  description: "אזורי חלוקה, עלויות וזמני אספקה למשלוח זרים ומתנות מחולון. משלוח עם שליח אישי ועטיפה מוקפדת.",
+  alternates: { canonical: "/delivery" },
+};
+
 export default function DeliveryPage() {
   return (
     <PolicyPage title="מידע על משלוחים">

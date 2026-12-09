@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { productTypes } from "@/lib/data";
@@ -6,6 +7,21 @@ import ProductCard from "@/components/ProductCard";
 import { WHATSAPP_URL } from "@/lib/contact";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ type: string }>;
+}): Promise<Metadata> {
+  const { type } = await params;
+  const productType = productTypes.find((t) => t.slug === type);
+  if (!productType) return {};
+  return {
+    title: `${productType.title} | פרחי ד' יתברך - חולון`,
+    description: `${productType.title} בעיצוב אישי מחנות הפרחים בחולון. פרחים טריים ומשלוח עד הבית בחולון והסביבה.`,
+    alternates: { canonical: `/shop/${type}` },
+  };
+}
 
 export default async function ProductTypePage({
   params,

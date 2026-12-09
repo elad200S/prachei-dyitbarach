@@ -1,6 +1,12 @@
 import PolicyPage from "@/components/layout/PolicyPage";
 import { WHATSAPP_URL } from "@/lib/contact";
 
+export const metadata = {
+  title: "ביטולים והחזרות | פרחי ד' יתברך",
+  description: "מדיניות ביטולים והחזרות של פרחי ד' יתברך להזמנות פרחים ומתנות.",
+  alternates: { canonical: "/cancellations" },
+};
+
 export default function CancellationsPage() {
   return (
     <PolicyPage title="ביטולים והחזרות">

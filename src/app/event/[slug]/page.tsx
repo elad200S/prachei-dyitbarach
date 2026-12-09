@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { events } from "@/lib/data";
@@ -6,6 +7,21 @@ import ProductCard from "@/components/ProductCard";
 import { WHATSAPP_URL } from "@/lib/contact";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const event = events.find((e) => e.slug === slug);
+  if (!event) return {};
+  return {
+    title: `מתנות ופרחים ל${event.title} | פרחי ד' יתברך - חולון`,
+    description: `זרים ומתנות ל${event.title} בעיצוב אישי, עם משלוח עד הבית בחולון והסביבה.`,
+    alternates: { canonical: `/event/${slug}` },
+  };
+}
 
 export default async function EventPage({
   params,

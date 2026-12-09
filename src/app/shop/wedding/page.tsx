@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { productTypes, weddingTypes } from "@/lib/data";
 
+export const metadata = {
+  title: "פרחים לחתונה | זרי כלה, קישוט רכב וזר לראש | פרחי ד' יתברך",
+  description: "זרי כלה, קישוט רכב וזרים לראש לחתונה, בעיצוב אישי מחנות הפרחים בחולון.",
+  alternates: { canonical: "/shop/wedding" },
+};
+
 export default function WeddingPage() {
   const subs = productTypes.filter((t) => (weddingTypes as readonly string[]).includes(t.slug));
   return (

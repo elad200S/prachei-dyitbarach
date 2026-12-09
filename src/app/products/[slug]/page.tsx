@@ -20,6 +20,7 @@ export async function generateMetadata({
   return {
     title: `${product.title} | פרחי ד' יתברך`,
     description: product.description,
+    alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
       title: product.title,
       description: product.description,

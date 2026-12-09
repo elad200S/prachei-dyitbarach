@@ -5,7 +5,9 @@ import ProductCard from "@/components/ProductCard";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "המוצרים הנמכרים ביותר · פרחי ד' יתברך",
+  title: "הזרים הנמכרים ביותר | פרחי ד' יתברך",
+  description: "הזרים והמארזים הכי אהובים אצלנו בחנות הפרחים בחולון. משלוח עד הבית בחולון והסביבה.",
+  alternates: { canonical: "/best-sellers" },
 };
 
 export default async function BestSellersPage() {

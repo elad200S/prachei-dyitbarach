@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { categories, categoryIcons, services } from "@/lib/data";
 import { getProducts } from "@/lib/db";
@@ -12,6 +13,20 @@ const titles: Record<string, string> = {
   ...Object.fromEntries(categoryIcons.map((c) => [c.slug, c.title])),
   ...Object.fromEntries(services.map((s) => [s.slug, s.title])),
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const title = titles[slug] ?? "קולקציה";
+  return {
+    title: `${title} | פרחי ד' יתברך - חולון`,
+    description: `${title} מחנות הפרחים בחולון. פרחים טריים בעיצוב אישי ומשלוח עד הבית בחולון והסביבה.`,
+    alternates: { canonical: `/category/${slug}` },
+  };
+}
 
 export default async function CategoryPage({
   params,
