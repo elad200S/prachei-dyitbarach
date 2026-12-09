@@ -15,7 +15,8 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import CartReminderBar from "@/components/cart/CartReminderBar";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import PageViewTracker from "@/components/analytics/PageViewTracker";
-import { SITE_URL, MAPS_URL, GOOGLE_REVIEW_URL } from "@/lib/contact";
+import { SITE_URL, MAPS_URL, GOOGLE_REVIEW_URL, CONTACT_EMAIL } from "@/lib/contact";
+import { deliveryZones } from "@/lib/data";
 
 const heading = Frank_Ruhl_Libre({
   variable: "--font-heading",
@@ -50,8 +51,13 @@ export const metadata: Metadata = {
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
   "@type": "FlowerShop",
+  "@id": `${SITE_URL}/#business`,
   name: "פרחי ד' יתברך",
   url: SITE_URL,
+  logo: `${SITE_URL}/logo-mark.png`,
+  image: `${SITE_URL}/logo-mark.png`,
+  email: CONTACT_EMAIL,
+  areaServed: deliveryZones.map((z) => ({ "@type": "City", name: z.city })),
   telephone: "+972528980414",
   priceRange: "₪₪",
   address: {
@@ -64,14 +70,14 @@ const localBusinessJsonLd = {
     {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-      opens: "09:00",
-      closes: "20:00",
+      opens: "09:30",
+      closes: "15:00",
     },
     {
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Friday"],
-      opens: "09:00",
-      closes: "14:00",
+      dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+      opens: "16:00",
+      closes: "20:00",
     },
   ],
   hasMap: MAPS_URL,

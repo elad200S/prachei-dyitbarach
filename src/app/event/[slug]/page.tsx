@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { events } from "@/lib/data";
 import { getProducts } from "@/lib/db";
 import ProductCard from "@/components/ProductCard";
+import { JsonLd, breadcrumbJsonLd, itemListJsonLd } from "@/lib/jsonld";
 import { WHATSAPP_URL } from "@/lib/contact";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,13 @@ export default async function EventPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "דף הבית", path: "/" },
+          { name: `מתנות ל${event.title}`, path: `/event/${slug}` },
+        ])}
+      />
+      {filtered.length > 0 && <JsonLd data={itemListJsonLd(`מתנות ל${event.title}`, filtered)} />}
       <div className="text-center mb-12">
         <h1 className="font-serif text-3xl sm:text-4xl text-ink">מתנות ל{event.title}</h1>
       </div>

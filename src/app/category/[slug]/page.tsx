@@ -3,6 +3,7 @@ import Link from "next/link";
 import { categories, categoryIcons, services } from "@/lib/data";
 import { getProducts } from "@/lib/db";
 import ProductCard from "@/components/ProductCard";
+import { JsonLd, breadcrumbJsonLd, itemListJsonLd } from "@/lib/jsonld";
 import { WHATSAPP_URL } from "@/lib/contact";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,14 @@ export default async function CategoryPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "דף הבית", path: "/" },
+          { name: "חנות", path: "/shop" },
+          { name: title, path: `/category/${slug}` },
+        ])}
+      />
+      {filtered.length > 0 && <JsonLd data={itemListJsonLd(title, filtered)} />}
       <div className="text-center mb-12">
         <h1 className="font-serif text-3xl sm:text-4xl text-ink">{title}</h1>
         <div className="hidden w-16 mx-auto mt-4" />

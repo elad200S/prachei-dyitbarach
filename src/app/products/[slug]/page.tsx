@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/lib/db";
 import { SITE_URL } from "@/lib/contact";
+import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import ProductClient from "@/components/product/ProductClient";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import RelatedProducts from "@/components/product/RelatedProducts";
@@ -48,6 +49,8 @@ export default async function ProductPage({
     name: product.title,
     description: product.description,
     image: product.images,
+    sku: product.slug,
+    brand: { "@type": "Brand", name: "פרחי ד' יתברך" },
     offers: {
       "@type": "Offer",
       price: product.startingPrice,
@@ -62,6 +65,13 @@ export default async function ProductPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "דף הבית", path: "/" },
+          { name: "חנות", path: "/shop" },
+          { name: product.title, path: `/products/${product.slug}` },
+        ])}
       />
       <ProductClient product={product} />
       <RelatedProducts current={product} products={allProducts} />
