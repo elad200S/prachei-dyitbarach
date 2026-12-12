@@ -9,6 +9,7 @@ import EditorialIntro from "@/components/home/EditorialIntro";
 import Reveal from "@/components/Reveal";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import FinalCta from "@/components/home/FinalCta";
+import FromMagazine from "@/components/home/FromMagazine";
 import { getProducts } from "@/lib/db";
 
 export const metadata = {
@@ -30,6 +31,7 @@ export default async function Home() {
       <RecentlyViewed products={products} />
       <Reveal><Advantages /></Reveal>
       <Reveal><Testimonials /></Reveal>
+      <Reveal><FromMagazine /></Reveal>
       <Reveal><EditorialIntro /></Reveal>
       <FinalCta />
     </>
