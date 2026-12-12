@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { categories, events, productTypes } from "@/lib/data";
 import { getProducts } from "@/lib/db";
+import { cities } from "@/lib/cities";
 import { SITE_URL } from "@/lib/contact";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: path ? `${SITE_URL}/${path}` : SITE_URL,
   }));
 
+  const cityRoutes = cities.map((c) => ({
+    url: `${SITE_URL}/flowers/${c.slug}`,
+  }));
+
   const typeRoutes = productTypes.map((t) => ({
     url: `${SITE_URL}/shop/${t.slug}`,
   }));
@@ -37,5 +42,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}/event/${e.slug}`,
   }));
 
-  return [...staticRoutes, ...typeRoutes, ...productRoutes, ...categoryRoutes, ...eventRoutes];
+  return [...staticRoutes, ...cityRoutes, ...typeRoutes, ...productRoutes, ...categoryRoutes, ...eventRoutes];
 }
