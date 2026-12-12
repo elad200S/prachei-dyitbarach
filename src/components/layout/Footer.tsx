@@ -42,6 +42,9 @@ export default function Footer() {
             <li><Link href="/flowers/rishon-lezion" className="hover:text-ink transition-colors">ראשון לציון</Link></li>
             <li><Link href="/flowers/tel-aviv" className="hover:text-ink transition-colors">תל אביב (בתוספת תשלום)</Link></li>
           </ul>
+          <Link href="/blog" className="block mt-4 text-[11px] tracked-xs uppercase text-ink/70 hover:text-ink transition-colors">
+            מגזין הפרחים
+          </Link>
           <Link href="/delivery" className="inline-block mt-4 text-[11px] tracked-xs uppercase text-ink/70 hover:text-ink transition-colors border-b border-ink/30">
             מידע מלא על משלוחים
           </Link>

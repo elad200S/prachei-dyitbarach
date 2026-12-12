@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { categories, events, productTypes } from "@/lib/data";
 import { getProducts } from "@/lib/db";
+import { articles } from "@/lib/articles";
 import { cities } from "@/lib/cities";
 import { SITE_URL } from "@/lib/contact";
 
@@ -16,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "delivery",
     "best-sellers",
     "shop/wedding",
+    "blog",
   ];
 
   const staticRoutes = staticPaths.map((path) => ({
@@ -24,6 +26,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const cityRoutes = cities.map((c) => ({
     url: `${SITE_URL}/flowers/${c.slug}`,
+  }));
+
+  const articleRoutes = articles.map((a) => ({
+    url: `${SITE_URL}/blog/${a.slug}`,
+    lastModified: new Date(a.date),
   }));
 
   const typeRoutes = productTypes.map((t) => ({
@@ -42,5 +49,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}/event/${e.slug}`,
   }));
 
-  return [...staticRoutes, ...cityRoutes, ...typeRoutes, ...productRoutes, ...categoryRoutes, ...eventRoutes];
+  return [...staticRoutes, ...articleRoutes, ...cityRoutes, ...typeRoutes, ...productRoutes, ...categoryRoutes, ...eventRoutes];
 }
