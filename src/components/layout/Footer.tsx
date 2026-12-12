@@ -2,6 +2,8 @@ import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_URL, MAPS_URL, GOOGLE_REVIEW_URL } from "@/lib/contact";
 import Logo from "./Logo";
+import { productTypes } from "@/lib/data";
+import { articles } from "@/lib/articles";
 
 function InstagramIcon() {
   return (
@@ -42,9 +44,6 @@ export default function Footer() {
             <li><Link href="/flowers/rishon-lezion" className="hover:text-ink transition-colors">ראשון לציון</Link></li>
             <li><Link href="/flowers/tel-aviv" className="hover:text-ink transition-colors">תל אביב (בתוספת תשלום)</Link></li>
           </ul>
-          <Link href="/blog" className="block mt-4 text-[11px] tracked-xs uppercase text-ink/70 hover:text-ink transition-colors">
-            מגזין הפרחים
-          </Link>
           <Link href="/delivery" className="inline-block mt-4 text-[11px] tracked-xs uppercase text-ink/70 hover:text-ink transition-colors border-b border-ink/30">
             מידע מלא על משלוחים
           </Link>
@@ -96,33 +95,49 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-black/10">
-        <div className="mx-auto max-w-7xl px-6 py-10">
-          <p className="text-[11px] tracked-xs uppercase text-ink/50 mb-4">חיפושים פופולריים</p>
-          <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-ink/50">
-            <Link href="/shop/bouquet" className="hover:text-ink transition-colors">זר לכלה בחולון</Link>
-            <Link href="/shop/bouquet" className="hover:text-ink transition-colors">זר פרחים לשישי בחולון</Link>
-            <Link href="/delivery" className="hover:text-ink transition-colors">משלוח פרחים לבת ים</Link>
-            <Link href="/category/roses" className="hover:text-ink transition-colors">זר ורדים בראשון לציון</Link>
-            <Link href="/shop/bouquet" className="hover:text-ink transition-colors">זר פרחים לתל אביב</Link>
-            <Link href="/shop/arrangement" className="hover:text-ink transition-colors">סידור פרחים לבת ים</Link>
-            <Link href="/shop/balloon" className="hover:text-ink transition-colors">בלונים ליום הולדת בחולון</Link>
-            <Link href="/shop/chocolate-wine" className="hover:text-ink transition-colors">מארז פרחים ושוקולד בחולון</Link>
-            <Link href="/shop/plant" className="hover:text-ink transition-colors">עציצים ליום הולדת בראשון לציון</Link>
-            <Link href="/shop/bouquet" className="hover:text-ink transition-colors">זר לרכב חתן וכלה בחולון</Link>
-            <Link href="/event/birthday" className="hover:text-ink transition-colors">זר ליום הולדת בחולון</Link>
-            <Link href="/event/anniversary" className="hover:text-ink transition-colors">זר ליום נישואין בבת ים</Link>
-            <Link href="/event/love" className="hover:text-ink transition-colors">זר אהבה ורומנטיקה בחולון</Link>
-            <Link href="/event/birth" className="hover:text-ink transition-colors">זר לברית ולידה בראשון לציון</Link>
-            <Link href="/event/thanks" className="hover:text-ink transition-colors">זר תודה לקולגה בתל אביב</Link>
-            <Link href="/event/holidays" className="hover:text-ink transition-colors">זר לחג בחולון</Link>
-            <Link href="/delivery" className="hover:text-ink transition-colors">משלוח פרחים מהיר בחולון</Link>
-            <Link href="/delivery" className="hover:text-ink transition-colors">משלוח פרחים באותו היום בחולון</Link>
-            <Link href="/shop" className="hover:text-ink transition-colors">חנות פרחים בחולון</Link>
-            <Link href="/shop?price=under-100" className="hover:text-ink transition-colors">זר פרחים זול בחולון</Link>
-            <Link href="/category/roses" className="hover:text-ink transition-colors">ורדים במחיר משתלם בחולון</Link>
-            <Link href="/shop/giftset" className="hover:text-ink transition-colors">מארז מתנה לעובדים בתל אביב</Link>
-            <Link href="/shop/bouquet" className="hover:text-ink transition-colors">זר פרחים למשרד בראשון לציון</Link>
-            <Link href="/shop" className="hover:text-ink transition-colors">פרחים לבת מצווה בחולון</Link>
+        <div className="mx-auto max-w-7xl px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-10">
+          <div>
+            <p className="text-[11px] tracked-xs uppercase text-ink/50 mb-4">החנות</p>
+            <ul className="space-y-2 text-sm text-ink/70">
+              <li><Link href="/shop" className="hover:text-ink transition-colors">כל המוצרים</Link></li>
+              <li><Link href="/best-sellers" className="hover:text-ink transition-colors">הנמכרים ביותר</Link></li>
+              {productTypes.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/shop/${t.slug}`} className="hover:text-ink transition-colors">{t.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="text-[11px] tracked-xs uppercase text-ink/50 mb-4">מידע</p>
+            <ul className="space-y-2 text-sm text-ink/70">
+              <li><Link href="/about" className="hover:text-ink transition-colors">אודות</Link></li>
+              <li><Link href="/contact" className="hover:text-ink transition-colors">צור קשר</Link></li>
+              <li><Link href="/delivery" className="hover:text-ink transition-colors">מידע על משלוחים</Link></li>
+              <li><Link href="/shop/wedding" className="hover:text-ink transition-colors">פרחים לחתונה</Link></li>
+              <li><Link href="/wishlist" className="hover:text-ink transition-colors">רשימת המשאלות</Link></li>
+            </ul>
+            <p className="text-[11px] tracked-xs uppercase text-ink/50 mt-8 mb-4">תקנונים</p>
+            <ul className="space-y-2 text-sm text-ink/70">
+              <li><Link href="/terms" className="hover:text-ink transition-colors">תקנון האתר</Link></li>
+              <li><Link href="/privacy" className="hover:text-ink transition-colors">מדיניות פרטיות</Link></li>
+              <li><Link href="/cancellations" className="hover:text-ink transition-colors">ביטולים והחזרות</Link></li>
+              <li><Link href="/accessibility" className="hover:text-ink transition-colors">הצהרת נגישות</Link></li>
+            </ul>
+          </div>
+
+          <div className="col-span-2">
+            <p className="text-[11px] tracked-xs uppercase text-ink/50 mb-4">
+              <Link href="/blog" className="hover:text-ink transition-colors">מגזין הפרחים</Link>
+            </p>
+            <ul className="space-y-2 text-sm text-ink/70 md:columns-1">
+              {articles.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/blog/${a.slug}`} className="hover:text-ink transition-colors">{a.title}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
