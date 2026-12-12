@@ -64,7 +64,7 @@ export default function Hero() {
   // visible manual pause button.
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const checkA11yStop = () => document.documentElement.classList.contains("a11y-stop-animations");
+    const checkA11yStop = () => document.documentElement.classList.contains("a11y-motion");
 
     const update = () => setAutoPaused(prefersReduced || checkA11yStop());
     update();

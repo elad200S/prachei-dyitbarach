@@ -37,10 +37,10 @@ export default function Footer() {
         <div>
           <p className="text-[11px] tracked-xs uppercase text-ink/50 mb-4">אזורי משלוח</p>
           <ul className="space-y-2 text-sm text-ink/70">
-            <li>חולון</li>
-            <li>בת ים</li>
-            <li>ראשון לציון</li>
-            <li>תל אביב (בתוספת תשלום)</li>
+            <li><Link href="/flowers/holon" className="hover:text-ink transition-colors">חולון</Link></li>
+            <li><Link href="/flowers/bat-yam" className="hover:text-ink transition-colors">בת ים</Link></li>
+            <li><Link href="/flowers/rishon-lezion" className="hover:text-ink transition-colors">ראשון לציון</Link></li>
+            <li><Link href="/flowers/tel-aviv" className="hover:text-ink transition-colors">תל אביב (בתוספת תשלום)</Link></li>
           </ul>
           <Link href="/delivery" className="inline-block mt-4 text-[11px] tracked-xs uppercase text-ink/70 hover:text-ink transition-colors border-b border-ink/30">
             מידע מלא על משלוחים
