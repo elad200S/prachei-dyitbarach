@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { articles, getArticle } from "@/lib/articles";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/contact";
+import RichText from "@/components/RichText";
 
 export function generateStaticParams() {
   return articles.map((a) => ({ slug: a.slug }));
@@ -21,7 +23,12 @@ export async function generateMetadata({
     title: `${article.title} | פרחי ד' יתברך`,
     description: article.description,
     alternates: { canonical: `/blog/${slug}` },
-    openGraph: { title: article.title, description: article.description, type: "article" },
+    openGraph: {
+      title: article.title,
+      description: article.description,
+      type: "article",
+      images: [{ url: article.image.src }],
+    },
   };
 }
 
@@ -54,26 +61,41 @@ export default async function ArticlePage({
           datePublished: article.date,
           dateModified: article.date,
           inLanguage: "he",
+          image: `${SITE_URL}${article.image.src}`,
           mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
           author: { "@id": `${SITE_URL}/#business` },
           publisher: { "@id": `${SITE_URL}/#business` },
         }}
       />
       <h1 className="font-serif text-3xl sm:text-4xl text-ink leading-snug">{article.title}</h1>
-      <p className="mt-6 text-ink/75 leading-8">{article.intro}</p>
+      <div className="relative mt-8 h-72 sm:h-96 w-full bg-white border border-black/10">
+        <Image
+          src={article.image.src}
+          alt={article.image.alt}
+          fill
+          priority
+          sizes="(max-width: 768px) 100vw, 672px"
+          className="object-contain"
+        />
+      </div>
+      <p className="mt-8 text-ink/75 leading-8">
+        <RichText text={article.intro} />
+      </p>
 
       {article.sections.map((s) => (
         <section key={s.heading} className="mt-10">
           <h2 className="font-serif text-xl text-ink mb-3">{s.heading}</h2>
           {s.paragraphs?.map((p) => (
             <p key={p} className="text-ink/75 leading-8 mb-3">
-              {p}
+              <RichText text={p} />
             </p>
           ))}
           {s.list && (
             <ul className="list-disc pr-5 space-y-2 text-ink/75 leading-8">
               {s.list.map((li) => (
-                <li key={li}>{li}</li>
+                <li key={li}>
+                  <RichText text={li} />
+                </li>
               ))}
             </ul>
           )}
