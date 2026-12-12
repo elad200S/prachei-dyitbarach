@@ -22,7 +22,7 @@ export default function AnnouncementBar() {
       return;
     }
     const id = setInterval(() => {
-      if (document.documentElement.classList.contains("a11y-stop-animations")) return;
+      if (document.documentElement.classList.contains("a11y-motion")) return;
       setI((n) => (n + 1) % 3);
     }, 5000);
     return () => clearInterval(id);
