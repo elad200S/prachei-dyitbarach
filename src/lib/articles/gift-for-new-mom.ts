@@ -6,6 +6,7 @@ export const article: Article = {
   description:
     "מחפשים מתנה ליולדת? מדריך מלא: איזה זר מתאים, מה כדאי לבדוק לפני משלוח לבית החולים, רעיונות למתנות נוספות ואיך מתאמים משלוח לבית.",
   date: "2026-12-12",
+  productSlugs: ["pink-lisianthus-bouquet-new", "roses-alstroemeria-vase-bouquet", "white-chrysanthemum-bouquet", "p-e5f365ae-951"],
   image: {
     src: "/products/pink-lisianthus-bouquet-new.jpeg",
     alt: "זר ליזיאנטוס ורוד עדין, מתנה מתאימה ליולדת",

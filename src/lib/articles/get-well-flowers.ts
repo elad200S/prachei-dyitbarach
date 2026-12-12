@@ -6,6 +6,7 @@ export const article: Article = {
   description:
     "רוצים לשלוח פרחים לאיחולי החלמה? מדריך מקיף: איזה זר מתאים, אילו צבעים מעודדים, מה לבדוק לפני משלוח לבית חולים, רעיונות למתנות ומה לכתוב בכרטיס.",
   date: "2026-12-14",
+  productSlugs: ["gerbera-gladiolus-bouquet", "rainbow-gypsophila-vase", "colorful-mixed-bouquet", "croton-smiley-pot"],
   image: {
     src: "/products/gerbera-gladiolus-bouquet.jpeg",
     alt: "זר גרברות ורוד ולבן עם גלדיולות וגבסנית, מתאים לאיחולי החלמה",

@@ -6,6 +6,7 @@ export const article: Article = {
   description:
     "קיבלתם זר ורוצים שיחזיק כמה שיותר? 8 טיפים פשוטים לשמירה על פרחים טריים בבית: חיתוך, מים, מיקום, והטיפול הנכון לכל סוג פרח.",
   date: "2026-12-12",
+  productSlugs: ["colorful-mixed-bouquet", "gerbera-gladiolus-bouquet", "red-roses-cream-wrap", "classic-glass-vase"],
   image: {
     src: "/products/colorful-mixed-bouquet.jpeg",
     alt: "זר פרחים צבעוני מעורב בעיצוב אישי מחנות הפרחים בחולון",

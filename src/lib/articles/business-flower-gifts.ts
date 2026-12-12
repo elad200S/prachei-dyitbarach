@@ -6,6 +6,7 @@ export const article: Article = {
   description:
     "פרחים הם מתנה עסקית אלגנטית. מתי כדאי לשלוח, מה מתאים ללקוחות, לעובדים ולפתיחת עסק, איך מתאמים משלוח למשרד ומה לבחור לפי תקציב.",
   date: "2026-12-14",
+  productSlugs: ["snake-plant-wine-chocolate-giftset", "snake-plant-red-wine-giftset", "blue-snake-plant-sparkling-giftset", "succulent-olive-wood-plate"],
   image: {
     src: "/products/snake-plant-wine-chocolate-giftset.jpeg",
     alt: "מארז מתנה עם עציץ, יין ושוקולד, מתנה עסקית",

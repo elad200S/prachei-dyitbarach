@@ -6,6 +6,7 @@ export const article: Article = {
   description:
     "מתכננות חתונה? מדריך מפורט לבחירת זר כלה: סגנון, צורה, צבעים, פרחי עונה, תקציב, אביזרים נוספים ומתי כדאי להזמין כדי שהזר ישלים את הלוק.",
   date: "2026-12-13",
+  productSlugs: ["p-a0c883f6-382", "gypsophila-flower-crown", "white-gypsophila-bunch", "white-lilies-vase-bouquet"],
   image: {
     src: "/products/gypsophila-flower-crown.jpeg",
     alt: "זר לראש מגבסנית לבנה עם סרט, אביזר לכלה",

@@ -6,6 +6,10 @@ import { articles, getArticle } from "@/lib/articles";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/contact";
 import RichText from "@/components/RichText";
+import ProductCard from "@/components/ProductCard";
+import { getProducts } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return articles.map((a) => ({ slug: a.slug }));
@@ -42,6 +46,10 @@ export default async function ArticlePage({
   if (!article) notFound();
 
   const others = articles.filter((a) => a.slug !== slug);
+  const allProducts = await getProducts();
+  const related = article.productSlugs
+    .map((s) => allProducts.find((p) => p.slug === s))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
     <article className="mx-auto max-w-2xl px-6 py-16">
@@ -101,6 +109,17 @@ export default async function ArticlePage({
           )}
         </section>
       ))}
+
+      {related.length > 0 && (
+        <section className="mt-14">
+          <h2 className="font-serif text-2xl text-ink text-center mb-6">מוצרים שקשורים למאמר</h2>
+          <div className="grid grid-cols-2 gap-4">
+            {related.map((product) => (
+              <ProductCard key={product.slug} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mt-12 text-center">
         <Link

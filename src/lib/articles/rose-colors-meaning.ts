@@ -6,6 +6,7 @@ export const article: Article = {
   description:
     "ורד אדום, ורוד, לבן או צהוב? מדריך מלא למשמעות הצבעים של ורדים, מתי לשלוח כל גוון, איך משלבים צבעים, וכמה ורדים לשים בזר.",
   date: "2026-12-13",
+  productSlugs: ["mixed-roses-newspaper-vase", "red-roses-eucalyptus-bouquet", "roses-alstroemeria-vase-bouquet", "single-red-rose"],
   image: {
     src: "/products/mixed-roses-newspaper-vase.jpeg",
     alt: "ורדים בצבעים שונים באגרטל, מדריך למשמעות צבעי הורדים",

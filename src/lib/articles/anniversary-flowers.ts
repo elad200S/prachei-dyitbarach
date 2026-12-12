@@ -6,6 +6,7 @@ export const article: Article = {
   description:
     "מחפשים זר ליום נישואין? מדריך מקיף לבחירת פרחים לפי סגנון הזוגיות והשנים, צבעים שמתאימים, רעיונות להפתעה רומנטית ואיך מתאמים משלוח עד הבית.",
   date: "2026-12-13",
+  productSlugs: ["red-roses-white-lace-bouquet", "red-roses-black-wrap", "p-5f05c509-58c", "single-red-rose"],
   image: {
     src: "/products/red-roses-white-lace-bouquet.jpeg",
     alt: "זר ורדים אדומים בעטיפת תחרה לבנה, מתאים ליום נישואין",

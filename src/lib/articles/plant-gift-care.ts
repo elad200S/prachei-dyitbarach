@@ -6,6 +6,7 @@ export const article: Article = {
   description:
     "טיפים פשוטים לטיפול בעציץ שקיבלתם במתנה: אור, השקיה, ניקוז, העברה לעציץ גדול ומה לעשות כשהעלים מצהיבים. כך הצמח ימשיך לשמח אתכם שנים.",
   date: "2026-12-14",
+  productSlugs: ["snake-plant-wood-trunk", "croton-smiley-pot", "pink-pedestal-pot", "yellow-smiley-pot"],
   image: {
     src: "/products/snake-plant-wood-trunk.jpeg",
     alt: "עציץ סנסוויריה (לשון חמות) בעציץ מעוצב",

@@ -6,6 +6,7 @@ export const article: Article = {
   description:
     "לא בטוחים איזה זר לשלוח ליום הולדת? מדריך מקיף: בחירה לפי מי שמקבל, צבעים ופרחים מתאימים, תוספות, תקציב ואיך מתאמים משלוח מפתיע.",
   date: "2026-12-12",
+  productSlugs: ["gerbera-white-wrap-bouquet", "colorful-mixed-bouquet", "pink-lisianthus-bouquet-new", "flower-balloon-chocolate-wine-giftset"],
   image: {
     src: "/products/gerbera-white-wrap-bouquet.jpeg",
     alt: "זר גרברות צבעוני בעטיפה לבנה, מתאים ליום הולדת",
