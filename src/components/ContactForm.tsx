@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { readUtm } from "@/components/analytics/UtmCapture";
 import { usePathname } from "next/navigation";
 
 // Reusable public contact form. Messages land in the admin panel under "פניות".
@@ -17,7 +18,7 @@ export default function ContactForm() {
     const res = await fetch("/api/leads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...fields, path: pathname }),
+      body: JSON.stringify({ ...fields, ...readUtm(), path: pathname }),
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));

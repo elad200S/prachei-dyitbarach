@@ -255,6 +255,9 @@ async function ensureSchema() {
       handled BOOLEAN NOT NULL DEFAULT false
     )
   `;
+  await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS campaign TEXT`;
+  await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_source TEXT`;
+  await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_medium TEXT`;
 }
 
 function withSchema<T>(fn: () => Promise<T>): Promise<T> {
@@ -716,15 +719,37 @@ export interface SiteSettings {
   logo_url: string;
   contact_phone: string;
   contact_email: string;
+  seo_title: string;
+  seo_description: string;
+  seo_keywords: string;
+  favicon_url: string;
 }
 
-const SETTING_KEYS: (keyof SiteSettings)[] = ["business_name", "logo_url", "contact_phone", "contact_email"];
+const SETTING_KEYS: (keyof SiteSettings)[] = [
+  "business_name",
+  "logo_url",
+  "contact_phone",
+  "contact_email",
+  "seo_title",
+  "seo_description",
+  "seo_keywords",
+  "favicon_url",
+];
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   return withSchema(async () => {
     const sql = getSql();
     const rows = await sql`SELECT key, value FROM site_settings`;
-    const settings: SiteSettings = { business_name: "", logo_url: "", contact_phone: "", contact_email: "" };
+    const settings: SiteSettings = {
+      business_name: "",
+      logo_url: "",
+      contact_phone: "",
+      contact_email: "",
+      seo_title: "",
+      seo_description: "",
+      seo_keywords: "",
+      favicon_url: "",
+    };
     for (const row of rows as { key: string; value: string }[]) {
       if ((SETTING_KEYS as string[]).includes(row.key)) {
         settings[row.key as keyof SiteSettings] = row.value;
@@ -757,6 +782,9 @@ export interface Lead {
   message: string;
   source_path: string | null;
   handled: boolean;
+  campaign?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
 }
 
 export interface NewLead {
@@ -765,6 +793,9 @@ export interface NewLead {
   email: string;
   message: string;
   sourcePath: string | null;
+  campaign?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
 }
 
 // Returns false when the same contact already sent several messages very recently.
@@ -778,8 +809,9 @@ export async function createLead(lead: NewLead): Promise<boolean> {
     `;
     if (count >= 3) return false;
     await sql`
-      INSERT INTO leads (name, phone, email, message, source_path)
-      VALUES (${lead.name}, ${lead.phone}, ${lead.email}, ${lead.message}, ${lead.sourcePath})
+      INSERT INTO leads (name, phone, email, message, source_path, campaign, utm_source, utm_medium)
+      VALUES (${lead.name}, ${lead.phone}, ${lead.email}, ${lead.message}, ${lead.sourcePath},
+              ${lead.campaign ?? null}, ${lead.utmSource ?? null}, ${lead.utmMedium ?? null})
     `;
     return true;
   });

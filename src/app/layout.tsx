@@ -15,6 +15,7 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import CartReminderBar from "@/components/cart/CartReminderBar";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import PageViewTracker from "@/components/analytics/PageViewTracker";
+import UtmCapture from "@/components/analytics/UtmCapture";
 import { SITE_URL, MAPS_URL, GOOGLE_REVIEW_URL, CONTACT_EMAIL } from "@/lib/contact";
 import { deliveryZones } from "@/lib/data";
 
@@ -111,6 +112,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </WishlistProvider>
         </CartProvider>
         <PageViewTracker />
+        <UtmCapture />
         <Analytics />
         <SpeedInsights />
       </body>

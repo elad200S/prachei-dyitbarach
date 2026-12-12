@@ -47,7 +47,13 @@ export async function runPanelCommand({ action, id, value, data }: Command): Pro
     case "save_settings": {
       const logoUrl = clip(data?.logo_url, 500);
       if (logoUrl && !/^(https?:\/\/|\/)/.test(logoUrl)) return fail(400, "כתובת הלוגו חייבת להתחיל ב-https:// או ב-/");
+      const faviconUrl = clip(data?.favicon_url, 500);
+      if (faviconUrl && !/^(https?:\/\/|\/)/.test(faviconUrl)) return fail(400, "כתובת האייקון חייבת להתחיל ב-https:// או ב-/");
       await saveSiteSettings({
+        seo_title: clip(data?.seo_title, 120),
+        seo_description: clip(data?.seo_description, 320),
+        seo_keywords: clip(data?.seo_keywords, 300),
+        favicon_url: faviconUrl,
         business_name: clip(data?.business_name, 120),
         logo_url: logoUrl,
         contact_phone: clip(data?.contact_phone, 30),

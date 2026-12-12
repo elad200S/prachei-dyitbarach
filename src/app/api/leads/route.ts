@@ -18,6 +18,9 @@ export async function POST(request: Request) {
   const email = clip(body?.email, 150);
   const message = clip(body?.message, 2000);
   const sourcePath = clip(body?.path, 300) || null;
+  const campaign = clip(body?.campaign, 120) || null;
+  const utmSource = clip(body?.utm_source, 120) || null;
+  const utmMedium = clip(body?.utm_medium, 120) || null;
 
   if (!name || (!phone && !email)) {
     return NextResponse.json({ error: "נא למלא שם וטלפון או אימייל" }, { status: 400 });
@@ -27,11 +30,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const accepted = await createLead({ name, phone, email, message, sourcePath });
+    const accepted = await createLead({ name, phone, email, message, sourcePath, campaign, utmSource, utmMedium });
     if (!accepted) {
       return NextResponse.json({ error: "נשלחו הרבה פניות ברצף, נסו שוב בעוד כמה דקות" }, { status: 429 });
     }
-    await sendLeadNotificationEmail({ name, phone, email, message, sourcePath });
+    await sendLeadNotificationEmail({ name, phone, email, message, sourcePath, campaign, utmSource, utmMedium });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Failed to save lead", error);

@@ -1,11 +1,20 @@
-import { getSiteSettings } from "@/lib/db";
+import { getSiteSettings, type SiteSettings } from "@/lib/db";
 import AdminNav from "../AdminNav";
 import SettingsForm from "./SettingsForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  let settings = { business_name: "", logo_url: "", contact_phone: "", contact_email: "" };
+  let settings: SiteSettings = {
+    business_name: "",
+    logo_url: "",
+    contact_phone: "",
+    contact_email: "",
+    seo_title: "",
+    seo_description: "",
+    seo_keywords: "",
+    favicon_url: "",
+  };
   let dbError = false;
 
   try {
