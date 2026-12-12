@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { productTypes } from "@/lib/data";
@@ -17,20 +17,38 @@ const shortLabels: Partial<Record<string, string>> = {
   balloon: "בלונים",
 };
 
-const hiddenFromNav = new Set(["bride-bouquet", "car-decor", "head-wreath"]);
+const typeLink = (slug: string) => {
+  const t = productTypes.find((x) => x.slug === slug)!;
+  return { href: `/shop/${slug}`, label: shortLabels[slug] ?? t.title };
+};
 
-const navLinks = [
-  { href: "/shop", label: "כל המוצרים" },
+// Main bar: the few things people look for first. Everything else lives under "עוד".
+const mainLinks = [
   { href: "/shop/seasonal", label: "פרחי העונה" },
-  ...productTypes.filter((t) => t.slug !== "seasonal" && !hiddenFromNav.has(t.slug)).map((t) => ({ href: `/shop/${t.slug}`, label: shortLabels[t.slug] ?? t.title })),
+  typeLink("bouquet"),
+  typeLink("arrangement"),
+  typeLink("plant"),
+  typeLink("giftset"),
   { href: "/shop/wedding", label: "מתחתנים" },
-  { href: "/about", label: "אודות" },
   { href: "/contact", label: "צור קשר" },
 ];
+
+const moreLinks = [
+  { href: "/shop", label: "כל המוצרים" },
+  typeLink("balloon"),
+  typeLink("chocolate-wine"),
+  typeLink("new-mom"),
+  { href: "/blog", label: "מגזין הפרחים" },
+  { href: "/about", label: "אודות" },
+];
+
+// Mobile menu shows everything in one list.
+const navLinks = [...mainLinks.slice(0, -1), ...moreLinks, mainLinks[mainLinks.length - 1]];
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const { itemCount, openCart } = useCart();
   const { count: wishlistCount } = useWishlist();
 
@@ -39,7 +57,7 @@ export default function Header() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
         <div className="flex items-center gap-3 shrink-0">
           <button
-            className="md:hidden p-1 text-ink"
+            className="lg:hidden p-1 text-ink"
             aria-label="תפריט"
             onClick={() => setMenuOpen((o) => !o)}
           >
@@ -50,16 +68,47 @@ export default function Header() {
           </Link>
         </div>
 
-        <nav className="hidden md:flex items-center gap-5 lg:gap-7 overflow-x-auto no-scrollbar mx-4 flex-1 min-w-0">
-          {navLinks.map((link) => (
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-8 mx-4 flex-1 min-w-0 justify-center">
+          {mainLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="shrink-0 text-[13px] text-ink/75 hover:text-accent transition-colors"
+              className="shrink-0 text-[14px] text-ink/80 hover:text-accent transition-colors"
             >
               {link.label}
             </Link>
           ))}
+          <div
+            className="relative shrink-0"
+            onMouseEnter={() => setMoreOpen(true)}
+            onMouseLeave={() => setMoreOpen(false)}
+          >
+            <button
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((o) => !o)}
+              className="flex items-center gap-1 text-[14px] text-ink/80 hover:text-accent transition-colors"
+            >
+              עוד <ChevronDown size={14} strokeWidth={1.5} />
+            </button>
+            {moreOpen && (
+              <div className="absolute right-0 top-full pt-3 z-50">
+                <div className="min-w-44 bg-paper border border-black/10 shadow-lg py-2">
+                  {moreLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMoreOpen(false)}
+                      className="block px-5 py-2 text-[14px] text-ink/80 hover:text-accent hover:bg-black/[0.03] transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="flex items-center gap-4 shrink-0">
@@ -98,7 +147,7 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <nav className="md:hidden flex flex-col gap-1 px-4 pb-4">
+        <nav className="lg:hidden flex flex-col gap-1 px-4 pb-4">
           {navLinks.map((link) => (
             <Link
               key={link.href}
