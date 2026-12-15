@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useDeliveryStatus } from "@/lib/useDeliveryStatus";
 
 export default function AnnouncementBar() {
   const status = useDeliveryStatus();
-  const [i, setI] = useState(0);
-  const [rotate, setRotate] = useState(true);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
 
   const messages = [
     status?.message ?? "משלוח היום בחולון והסביבה",
@@ -16,37 +18,35 @@ export default function AnnouncementBar() {
     "תשלום בביט או בתיאום בוואטסאפ · מענה אישי",
   ];
 
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setRotate(false);
-      return;
-    }
-    const id = setInterval(() => {
-      if (document.documentElement.classList.contains("a11y-motion")) return;
-      setI((n) => (n + 1) % 4);
-    }, 5000);
-    return () => clearInterval(id);
-  }, []);
+  // Reduced motion: no scrolling, just the messages wrapped on one line.
+  if (reduced) {
+    return (
+      <div className="bg-accent text-center py-2 px-4 overflow-hidden" aria-live="off">
+        <p className="text-[11px] tracked-xs text-white leading-4">{messages.join(" · ")}</p>
+      </div>
+    );
+  }
+
+  // One "half" holds the messages twice so it is wider than any normal screen, and the whole
+  // track is two halves, so the loop is seamless (the animation moves by exactly one half).
+  const half = [...messages, ...messages];
+  const track = [...half, ...half];
 
   return (
-    <div className="bg-accent text-center py-2 px-4 h-8 overflow-hidden" aria-live="off">
-      {rotate ? (
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p
+    <div className="group bg-accent h-8 overflow-hidden" dir="ltr" aria-label="הודעות ומבצעים">
+      <div className="flex w-max h-full items-center animate-marquee-rtl group-hover:[animation-play-state:paused]" style={{ animationDuration: "45s" }}>
+        {track.map((m, i) => (
+          <span
             key={i}
-            className="text-[11px] tracked-xs text-white leading-4"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25 }}
+            dir="rtl"
+            aria-hidden={i >= messages.length}
+            className="flex items-center shrink-0 text-[11px] tracked-xs text-white leading-4 whitespace-nowrap"
           >
-            {messages[i]}
-          </motion.p>
-        </AnimatePresence>
-      ) : (
-        <p className="text-[11px] tracked-xs text-white leading-4">{messages.join(" · ")}</p>
-      )}
+            {m}
+            <span className="mx-12 sm:mx-20 text-white/50" aria-hidden="true">✦</span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

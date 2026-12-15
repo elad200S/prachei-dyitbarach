@@ -62,8 +62,23 @@ html.lenis body {
   animation: marquee linear infinite;
 }
 
+/* Same loop, moving left-to-right so new text enters from the reading side of RTL pages. */
+@keyframes marquee-rtl {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-marquee-rtl {
+  animation: marquee-rtl linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
+  .animate-marquee,
+  .animate-marquee-rtl {
     animation: none;
   }
 }
