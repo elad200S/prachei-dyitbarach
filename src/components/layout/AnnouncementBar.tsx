@@ -11,6 +11,7 @@ export default function AnnouncementBar() {
 
   const messages = [
     status?.message ?? "משלוח היום בחולון והסביבה",
+    "10% הנחה לחיילים ולכוחות הביטחון · לפרטים דברו איתנו בוואטסאפ",
     "צילום הזר לפני משלוח",
     "תשלום בביט או בתיאום בוואטסאפ · מענה אישי",
   ];
@@ -23,7 +24,7 @@ export default function AnnouncementBar() {
     }
     const id = setInterval(() => {
       if (document.documentElement.classList.contains("a11y-motion")) return;
-      setI((n) => (n + 1) % 3);
+      setI((n) => (n + 1) % 4);
     }, 5000);
     return () => clearInterval(id);
   }, []);
