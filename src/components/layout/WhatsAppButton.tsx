@@ -13,7 +13,7 @@ export default function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={slug ? "שאלה על המוצר בוואטסאפ" : "הזמנה בוואטסאפ"}
-      className={`fixed ${slug ? "bottom-24 md:bottom-5" : "bottom-5"} left-5 z-40 flex items-center justify-center w-12 h-12 rounded-full bg-ink text-paper shadow-lg hover:scale-105 transition-transform`}
+      className={`fixed ${slug ? "bottom-44 md:bottom-[6.5rem]" : "bottom-[6.5rem]"} left-[1.75rem] z-40 flex items-center justify-center w-12 h-12 rounded-full bg-ink text-paper shadow-lg hover:scale-105 transition-transform`}
     >
       <MessageCircle size={20} strokeWidth={1.4} />
     </a>
