@@ -258,6 +258,9 @@ async function ensureSchema() {
   await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS campaign TEXT`;
   await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_source TEXT`;
   await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_medium TEXT`;
+  await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_content TEXT`;
+  await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_term TEXT`;
+  await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS landing_page TEXT`;
 }
 
 function withSchema<T>(fn: () => Promise<T>): Promise<T> {
@@ -785,6 +788,9 @@ export interface Lead {
   campaign?: string | null;
   utm_source?: string | null;
   utm_medium?: string | null;
+  utm_content?: string | null;
+  utm_term?: string | null;
+  landing_page?: string | null;
 }
 
 export interface NewLead {
@@ -796,6 +802,9 @@ export interface NewLead {
   campaign?: string | null;
   utmSource?: string | null;
   utmMedium?: string | null;
+  utmContent?: string | null;
+  utmTerm?: string | null;
+  landingPage?: string | null;
 }
 
 // Returns false when the same contact already sent several messages very recently.
@@ -809,9 +818,10 @@ export async function createLead(lead: NewLead): Promise<boolean> {
     `;
     if (count >= 3) return false;
     await sql`
-      INSERT INTO leads (name, phone, email, message, source_path, campaign, utm_source, utm_medium)
+      INSERT INTO leads (name, phone, email, message, source_path, campaign, utm_source, utm_medium, utm_content, utm_term, landing_page)
       VALUES (${lead.name}, ${lead.phone}, ${lead.email}, ${lead.message}, ${lead.sourcePath},
-              ${lead.campaign ?? null}, ${lead.utmSource ?? null}, ${lead.utmMedium ?? null})
+              ${lead.campaign ?? null}, ${lead.utmSource ?? null}, ${lead.utmMedium ?? null},
+              ${lead.utmContent ?? null}, ${lead.utmTerm ?? null}, ${lead.landingPage ?? null})
     `;
     return true;
   });
