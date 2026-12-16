@@ -18,6 +18,7 @@ import PageViewTracker from "@/components/analytics/PageViewTracker";
 import UtmCapture from "@/components/analytics/UtmCapture";
 import { SITE_URL, MAPS_URL, GOOGLE_REVIEW_URL, CONTACT_EMAIL } from "@/lib/contact";
 import { deliveryZones } from "@/lib/data";
+import { getSiteSettings } from "@/lib/db";
 
 const heading = Frank_Ruhl_Libre({
   variable: "--font-heading",
@@ -34,20 +35,34 @@ const body = Heebo({
 const title = "פרחי ד' יתברך | זרים בעיצוב אישי בחולון";
 const description = "זרים בעיצוב אישי עם משלוח עד הבית בחולון והסביבה. פרחים טריים, עיצוב בוטיק ושירות אישי.";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title,
-  description,
-  openGraph: {
-    title,
-    description,
-    url: SITE_URL,
-    siteName: "פרחי ד' יתברך",
-    locale: "he_IL",
-    type: "website",
-    images: [{ url: "/hero/rotator/mid-pink.jpg", width: 1200, height: 630 }],
-  },
-};
+// Google title, description, keywords and the tab icon can be edited in the CRM panel.
+// An empty field keeps the text above. Changes show up within five minutes.
+export const revalidate = 300;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings().catch(() => null);
+  const pageTitle = settings?.seo_title || title;
+  const pageDescription = settings?.seo_description || description;
+  const keywords = (settings?.seo_keywords ?? "").split(/[,\n]/).map((k) => k.trim()).filter(Boolean);
+  const favicon = settings?.favicon_url;
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: pageTitle,
+    description: pageDescription,
+    ...(keywords.length > 0 && { keywords }),
+    ...(favicon && { icons: { icon: favicon, shortcut: favicon, apple: favicon } }),
+    openGraph: {
+      title: pageTitle,
+      description: pageDescription,
+      url: SITE_URL,
+      siteName: "פרחי ד' יתברך",
+      locale: "he_IL",
+      type: "website",
+      images: [{ url: "/hero/rotator/mid-pink.jpg", width: 1200, height: 630 }],
+    },
+  };
+}
 
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
