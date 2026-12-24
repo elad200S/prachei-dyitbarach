@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
@@ -19,18 +19,38 @@ function CheckoutBackground() {
   );
 }
 
-// Card payments (Verifone) are only offered once NEXT_PUBLIC_CARD_PAYMENTS=1.
-const paymentOptions = [
-  ...(process.env.NEXT_PUBLIC_CARD_PAYMENTS === "1"
-    ? [{ id: "card", label: "כרטיס אשראי" }]
-    : []),
+// Card payments (Verifone): NEXT_PUBLIC_CARD_PAYMENTS=1 offers them to everyone,
+// "link" only to someone who opened /checkout?card=1 (for testing on the live site).
+const CARD_MODE = process.env.NEXT_PUBLIC_CARD_PAYMENTS;
+function subscribeNever() {
+  return () => {};
+}
+
+// True once this browser has opened /checkout?card=1 (remembered for the session).
+function readCardLink(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).get("card") === "1") {
+      sessionStorage.setItem("card_test", "1");
+    }
+    return sessionStorage.getItem("card_test") === "1";
+  } catch {
+    return false;
+  }
+}
+
+const basePaymentOptions = [
   { id: "bit", label: "ביט" },
   { id: "whatsapp", label: "תיאום תשלום בוואטסאפ" },
 ];
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
-  const [payment, setPayment] = useState(paymentOptions[0].id);
+  const cardLinkOn = useSyncExternalStore(subscribeNever, readCardLink, () => false);
+  const showCard = CARD_MODE === "1" || (CARD_MODE === "link" && cardLinkOn);
+  const paymentOptions = showCard
+    ? [{ id: "card", label: "כרטיס אשראי" }, ...basePaymentOptions]
+    : basePaymentOptions;
+  const [payment, setPayment] = useState(basePaymentOptions[0].id);
   const [city, setCity] = useState(deliveryZones[0].city);
   const [deliveryDate, setDeliveryDate] = useState("");
   const [rushDelivery, setRushDelivery] = useState(false);
@@ -163,7 +183,7 @@ export default function CheckoutPage() {
       // Card payment: go to the payment page. The cart is only cleared once the
       // payment is confirmed (on the return page).
       if (data.redirectUrl) {
-        window.location.href = data.redirectUrl;
+        window.location.assign(data.redirectUrl);
         return;
       }
 

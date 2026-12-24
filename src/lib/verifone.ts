@@ -3,7 +3,8 @@
 
 export function cardPaymentsEnabled(): boolean {
   return (
-    process.env.NEXT_PUBLIC_CARD_PAYMENTS === "1" &&
+    (process.env.NEXT_PUBLIC_CARD_PAYMENTS === "1" ||
+      process.env.NEXT_PUBLIC_CARD_PAYMENTS === "link") &&
     Boolean(
       process.env.VERIFONE_BASE_URL &&
         process.env.VERIFONE_USER_ID &&
