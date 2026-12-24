@@ -19,14 +19,18 @@ function CheckoutBackground() {
   );
 }
 
+// Card payments (Verifone) are only offered once NEXT_PUBLIC_CARD_PAYMENTS=1.
 const paymentOptions = [
+  ...(process.env.NEXT_PUBLIC_CARD_PAYMENTS === "1"
+    ? [{ id: "card", label: "כרטיס אשראי" }]
+    : []),
   { id: "bit", label: "ביט" },
   { id: "whatsapp", label: "תיאום תשלום בוואטסאפ" },
 ];
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
-  const [payment, setPayment] = useState("bit");
+  const [payment, setPayment] = useState(paymentOptions[0].id);
   const [city, setCity] = useState(deliveryZones[0].city);
   const [deliveryDate, setDeliveryDate] = useState("");
   const [rushDelivery, setRushDelivery] = useState(false);
@@ -119,6 +123,8 @@ export default function CheckoutPage() {
           senderPhone,
           senderEmail,
           cartSessionId: cartSessionId.current,
+          payByCard: payment === "card",
+          couponCode: couponApplied ? COUPON_CODE : null,
           recipientName: form.get("recipientName"),
           recipientPhone: form.get("recipientPhone"),
           city,
@@ -153,6 +159,14 @@ export default function CheckoutPage() {
       }
 
       const data = await res.json().catch(() => ({}));
+
+      // Card payment: go to the payment page. The cart is only cleared once the
+      // payment is confirmed (on the return page).
+      if (data.redirectUrl) {
+        window.location.href = data.redirectUrl;
+        return;
+      }
+
       clearCart();
       // Rotate the id so a future cart from this browser doesn't try to update
       // a session already marked completed (and get silently ignored).
@@ -369,7 +383,13 @@ export default function CheckoutPage() {
           disabled={submitting}
           className="w-full rounded-lg bg-accent text-white py-4 text-lg font-medium hover:brightness-110 transition-all disabled:opacity-50"
         >
-          {submitting ? "שולח הזמנה..." : `שליחת הזמנה · ${total} ₪`}
+          {submitting
+            ? payment === "card"
+              ? "מעביר לדף התשלום..."
+              : "שולח הזמנה..."
+            : payment === "card"
+              ? `מעבר לתשלום · ${total} ₪`
+              : `שליחת הזמנה · ${total} ₪`}
         </button>
       </form>
 

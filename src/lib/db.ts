@@ -33,6 +33,12 @@ export interface Order {
   delivery_cost: number;
   total: number;
   fulfilled: boolean;
+  // "none" for orders paid outside the site (Bit / WhatsApp); "awaiting" and
+  // "paid" for card orders going through Verifone.
+  payment_status: string;
+  verifone_checkout_id: string | null;
+  verifone_transaction_id: string | null;
+  cart_session_id: string | null;
 }
 
 export interface CartSession {
@@ -85,6 +91,10 @@ async function ensureSchema() {
   // Table may already exist from before these columns were added.
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS sender_email TEXT NOT NULL DEFAULT ''`;
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_time TEXT`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'none'`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS verifone_checkout_id TEXT`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS verifone_transaction_id TEXT`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS cart_session_id TEXT`;
 
   await sql`
     CREATE TABLE IF NOT EXISTS products (
@@ -282,6 +292,8 @@ export interface NewOrder {
   items: OrderItem[];
   deliveryCost: number;
   total: number;
+  paymentStatus?: string;
+  cartSessionId?: string;
 }
 
 export async function createOrder(order: NewOrder): Promise<Order> {
@@ -291,15 +303,52 @@ export async function createOrder(order: NewOrder): Promise<Order> {
       INSERT INTO orders (
         sender_name, sender_phone, sender_email, recipient_name, recipient_phone,
         city, street, floor, delivery_date, delivery_time, rush_delivery, card_message,
-        payment_method, items, delivery_cost, total
+        payment_method, items, delivery_cost, total, payment_status, cart_session_id
       ) VALUES (
         ${order.senderName}, ${order.senderPhone}, ${order.senderEmail}, ${order.recipientName}, ${order.recipientPhone},
         ${order.city}, ${order.street}, ${order.floor || null}, ${order.deliveryDate}, ${order.deliveryTime || null}, ${order.rushDelivery}, ${order.cardMessage || null},
-        ${order.paymentMethod}, ${JSON.stringify(order.items)}, ${order.deliveryCost}, ${order.total}
+        ${order.paymentMethod}, ${JSON.stringify(order.items)}, ${order.deliveryCost}, ${order.total},
+        ${order.paymentStatus ?? "none"}, ${order.cartSessionId || null}
       )
       RETURNING *
     `;
     return rows[0] as Order;
+  });
+}
+
+export async function setOrderCheckoutId(id: number, checkoutId: string): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`UPDATE orders SET verifone_checkout_id = ${checkoutId} WHERE id = ${id}`;
+  });
+}
+
+// Moves an order from "awaiting" to "paid". Returns the order only for the
+// call that made the change, so confirmation emails go out exactly once even
+// if the customer reloads the return page.
+export async function markOrderPaid(id: number, transactionId: string | null): Promise<Order | null> {
+  return withSchema(async () => {
+    const sql = getSql();
+    const rows = await sql`
+      UPDATE orders
+      SET payment_status = 'paid',
+          payment_method = 'כרטיס אשראי · שולם',
+          verifone_transaction_id = ${transactionId}
+      WHERE id = ${id} AND payment_status = 'awaiting'
+      RETURNING *
+    `;
+    return (rows[0] as Order) ?? null;
+  });
+}
+
+export async function markOrderPaymentFailed(id: number): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`
+      UPDATE orders
+      SET payment_status = 'failed', payment_method = 'כרטיס אשראי · התשלום נכשל'
+      WHERE id = ${id} AND payment_status = 'awaiting'
+    `;
   });
 }
 

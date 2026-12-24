@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { createOrder, markCartSessionCompleted, type OrderItem } from "@/lib/db";
-import { orderToCrm, pushToCrm } from "@/lib/crmSync";
-import { sendCustomerConfirmationEmail, sendOrderNotificationEmail } from "@/lib/email";
+import { createOrder, setOrderCheckoutId, type OrderItem } from "@/lib/db";
+import { finalizeOrder } from "@/lib/finalizeOrder";
+import { priceOrder } from "@/lib/pricing";
+import { cardPaymentsEnabled, createCheckout } from "@/lib/verifone";
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -24,6 +25,8 @@ export async function POST(request: Request) {
     deliveryCost,
     total,
     cartSessionId,
+    payByCard,
+    couponCode,
   } = body ?? {};
 
   if (
@@ -41,6 +44,68 @@ export async function POST(request: Request) {
     typeof total !== "number"
   ) {
     return NextResponse.json({ error: "חסרים פרטים בהזמנה" }, { status: 400 });
+  }
+
+  const cartId = typeof cartSessionId === "string" && cartSessionId ? cartSessionId : undefined;
+
+  // Card payment: the price is recomputed here, the order is saved as
+  // "awaiting payment", and the customer is sent to Verifone's payment page.
+  // Emails / CRM happen later, once the payment is confirmed.
+  if (payByCard === true) {
+    if (!cardPaymentsEnabled()) {
+      return NextResponse.json({ error: "תשלום באשראי אינו זמין כרגע" }, { status: 400 });
+    }
+
+    const priced = await priceOrder({
+      items: items as OrderItem[],
+      city,
+      rushDelivery: Boolean(rushDelivery),
+      couponCode: typeof couponCode === "string" ? couponCode : null,
+    });
+    if ("error" in priced) {
+      return NextResponse.json({ error: priced.error }, { status: 400 });
+    }
+
+    try {
+      const order = await createOrder({
+        senderName,
+        senderPhone,
+        senderEmail,
+        recipientName,
+        recipientPhone,
+        city,
+        street,
+        floor: floor ?? "",
+        deliveryDate,
+        deliveryTime: deliveryTime ?? "",
+        rushDelivery: Boolean(rushDelivery),
+        cardMessage: cardMessage ?? "",
+        paymentMethod: "כרטיס אשראי · ממתין לתשלום",
+        items: priced.items,
+        deliveryCost: priced.deliveryCost,
+        total: priced.total,
+        paymentStatus: "awaiting",
+        cartSessionId: cartId,
+      });
+
+      // Verifone sends the customer back here. On Vercel previews the site URL is
+      // only known at runtime, so fall back to the deployment's own address.
+      const siteUrl = (
+        process.env.SITE_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "")
+      ).replace(/\/+$/, "");
+      const checkout = await createCheckout({
+        orderId: order.id,
+        totalShekels: priced.total,
+        customer: { fullName: senderName, email: senderEmail, street, city },
+        returnUrl: siteUrl ? `${siteUrl}/checkout/payment-return?order=${order.id}` : undefined,
+      });
+      await setOrderCheckoutId(order.id, checkout.id);
+
+      return NextResponse.json({ id: order.id, redirectUrl: checkout.url });
+    } catch (error) {
+      console.error("Failed to start card payment", error);
+      return NextResponse.json({ error: "שגיאה בפתיחת דף התשלום, נסו שוב." }, { status: 500 });
+    }
   }
 
   try {
@@ -63,47 +128,7 @@ export async function POST(request: Request) {
       total,
     });
 
-    try {
-      await sendOrderNotificationEmail(order);
-    } catch (emailError) {
-      console.error("Failed to send order notification email", emailError);
-    }
-
-    try {
-      await sendCustomerConfirmationEmail(order);
-    } catch (emailError) {
-      console.error("Failed to send customer confirmation email", emailError);
-    }
-
-    if (typeof cartSessionId === "string" && cartSessionId) {
-      try {
-        await markCartSessionCompleted(cartSessionId);
-      } catch (cartError) {
-        console.error("Failed to mark cart session completed", cartError);
-      }
-    }
-
-    // Mirror to the CRM: the order itself, and its cart marked completed.
-    await pushToCrm({
-      orders: [orderToCrm(order)],
-      ...(typeof cartSessionId === "string" && cartSessionId
-        ? {
-            carts: [
-              {
-                external_id: cartSessionId,
-                customer_name: order.sender_name,
-                customer_phone: order.sender_phone,
-                customer_email: order.sender_email,
-                city: order.city,
-                subtotal: order.total - order.delivery_cost,
-                completed: true,
-                items: order.items,
-                updated_at: new Date().toISOString(),
-              },
-            ],
-          }
-        : {}),
-    });
+    await finalizeOrder(order, cartId);
 
     return NextResponse.json({ id: order.id });
   } catch (error) {
