@@ -15,8 +15,11 @@ export default function UtmCapture() {
         campaign: q.get("utm_campaign") ?? "",
         utm_source: q.get("utm_source") ?? "",
         utm_medium: q.get("utm_medium") ?? "",
+        utm_content: q.get("utm_content") ?? "",
+        utm_term: q.get("utm_term") ?? "",
+        landing_page: window.location.pathname,
       };
-      if (utm.campaign || utm.utm_source || utm.utm_medium) {
+      if (utm.campaign || utm.utm_source || utm.utm_medium || utm.utm_content || utm.utm_term) {
         sessionStorage.setItem(KEY, JSON.stringify(utm));
       }
     } catch {
@@ -26,10 +29,10 @@ export default function UtmCapture() {
   return null;
 }
 
-export function readUtm(): { campaign: string; utm_source: string; utm_medium: string } {
+export function readUtm(): Partial<Record<"campaign" | "utm_source" | "utm_medium" | "utm_content" | "utm_term" | "landing_page", string>> {
   try {
     return JSON.parse(sessionStorage.getItem(KEY) ?? "") ?? {};
   } catch {
-    return { campaign: "", utm_source: "", utm_medium: "" };
+    return {};
   }
 }

@@ -36,6 +36,9 @@ export async function sendLeadNotificationEmail(lead: NewLead) {
             ${row("קמפיין", lead.campaign ?? "")}
             ${row("מקור", lead.utmSource ?? "")}
             ${row("מדיום", lead.utmMedium ?? "")}
+            ${row("תוכן מודעה", lead.utmContent ?? "")}
+            ${row("מילת חיפוש", lead.utmTerm ?? "")}
+            ${row("דף נחיתה", lead.landingPage ?? "")}
           </table>
         </div>`,
     });
