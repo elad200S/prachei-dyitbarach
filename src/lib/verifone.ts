@@ -26,6 +26,16 @@ function baseUrl(): string {
   return (process.env.VERIFONE_BASE_URL ?? "").replace(/\/+$/, "");
 }
 
+// Verifone rejects characters outside a small set (e.g. the Hebrew geresh in
+// "ד׳"), so swap the common ones and drop the rest.
+function clean(value: string): string {
+  return value
+    .replace(/\u05F3/g, "'")
+    .replace(/\u05F4/g, "")
+    .replace(/[^\p{L}\p{M}\p{N} .,'_\-+;:/#$%^&*()!@={}[\]|?~`]/gu, "")
+    .trim();
+}
+
 export interface CreatedCheckout {
   id: string;
   url: string;
@@ -64,10 +74,10 @@ export async function createCheckout(input: {
       entity_id: process.env.VERIFONE_ENTITY_ID,
       email_address: input.customer.email,
       billing: {
-        first_name: firstName || "-",
-        last_name: rest.join(" ") || firstName || "-",
-        address_1: input.customer.street,
-        city: input.customer.city,
+        first_name: clean(firstName ?? "") || "-",
+        last_name: clean(rest.join(" ")) || clean(firstName ?? "") || "-",
+        address_1: clean(input.customer.street) || "-",
+        city: clean(input.customer.city) || "-",
         country_code: "IL",
       },
     },
