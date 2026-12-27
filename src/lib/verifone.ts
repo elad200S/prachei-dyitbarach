@@ -90,6 +90,45 @@ export async function createCheckout(input: {
   return { id: data.id, url: data.url ?? data.redirect_url };
 }
 
+const PAID_STATUSES = ["APPROVED", "AUTHORISED", "COMPLETED", "SETTLED", "CONFIRMED"];
+const FAILED_STATUSES = ["DECLINED", "FAILED", "REJECTED", "TIMED_OUT", "EXPIRED", "CANCELLED"];
+
+// The transaction API lives next to the checkout service (".../oidc").
+function apiHost(): string {
+  return baseUrl().replace(/\/checkout-service$/, "");
+}
+
+// Reads the transaction Verifone reports and checks that it really is the
+// payment for this order (the transaction id in the return URL is user-controlled).
+export async function verifyTransaction(
+  transactionId: string,
+  orderId: number,
+  expectedShekels: number
+): Promise<CheckoutStatus> {
+  const res = await fetch(`${apiHost()}/api/v2/transaction/${encodeURIComponent(transactionId)}`, {
+    headers: { Authorization: authHeader() },
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(`Verifone read transaction failed (${res.status}): ${JSON.stringify(data).slice(0, 500)}`);
+  }
+  const none = { paid: false, failed: false, transactionId: null };
+  if (data.merchant_reference !== `ORDER-${orderId}`) return none;
+  if (data.entity_id && data.entity_id !== process.env.VERIFONE_ENTITY_ID) return none;
+
+  // Unclear from the docs whether amount is in shekels or agorot: accept either.
+  const amount = Number(data.amount);
+  const amountOk = amount === expectedShekels || amount === Math.round(expectedShekels * 100);
+  const status = String(data.transaction_status ?? "").toUpperCase();
+
+  if (FAILED_STATUSES.includes(status)) return { paid: false, failed: true, transactionId: data.id ?? transactionId };
+  if (PAID_STATUSES.includes(status) && data.reason_code === "0000" && amountOk) {
+    return { paid: true, failed: false, transactionId: data.id ?? transactionId };
+  }
+  return none;
+}
+
 export interface CheckoutStatus {
   paid: boolean;
   failed: boolean;

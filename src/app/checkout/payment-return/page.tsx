@@ -3,7 +3,7 @@ import Link from "next/link";
 import ClearCartOnSuccess from "@/components/checkout/ClearCartOnSuccess";
 import { getOrder, markOrderPaid, markOrderPaymentFailed } from "@/lib/db";
 import { finalizeOrder } from "@/lib/finalizeOrder";
-import { getCheckoutStatus } from "@/lib/verifone";
+import { getCheckoutStatus, verifyTransaction } from "@/lib/verifone";
 import { PHONE_LOCAL, toWhatsAppLink } from "@/lib/contact";
 
 export const metadata = {
@@ -16,7 +16,7 @@ type Outcome = "paid" | "failed" | "pending";
 // Verifone sends the customer back here after the payment page. The query
 // string is never trusted: we ask Verifone directly about the checkout id we
 // stored when the order was created.
-async function resolveOutcome(orderId: number): Promise<{ outcome: Outcome; total?: number }> {
+async function resolveOutcome(orderId: number, transactionId?: string): Promise<{ outcome: Outcome; total?: number }> {
   const order = await getOrder(orderId);
   if (!order) return { outcome: "failed" };
   if (order.payment_status === "paid") return { outcome: "paid", total: order.total };
@@ -24,7 +24,11 @@ async function resolveOutcome(orderId: number): Promise<{ outcome: Outcome; tota
   if (!order.verifone_checkout_id) return { outcome: "pending" };
 
   try {
-    const status = await getCheckoutStatus(order.verifone_checkout_id);
+    // Verifone's checkout read currently fails for 3DS payments, so when the
+    // return URL carries a transaction id we verify that transaction instead.
+    const status = transactionId
+      ? await verifyTransaction(transactionId, order.id, order.total)
+      : await getCheckoutStatus(order.verifone_checkout_id);
     if (status.paid) {
       const paidOrder = await markOrderPaid(order.id, status.transactionId);
       // Only the request that flipped the status sends emails / updates the CRM.
@@ -48,8 +52,9 @@ export default async function PaymentReturnPage({
 }) {
   const params = await searchParams;
   const orderId = Number(Array.isArray(params.order) ? params.order[0] : params.order);
+  const rawTx = Array.isArray(params.transaction_id) ? params.transaction_id[0] : params.transaction_id;
   const { outcome, total } = Number.isInteger(orderId)
-    ? await resolveOutcome(orderId)
+    ? await resolveOutcome(orderId, rawTx || undefined)
     : { outcome: "failed" as Outcome, total: undefined };
 
   return (
