@@ -358,7 +358,13 @@ export async function markOrderPaymentFailed(id: number): Promise<void> {
 export async function listOrders(): Promise<Order[]> {
   return withSchema(async () => {
     const sql = getSql();
-    const rows = await sql`SELECT * FROM orders ORDER BY created_at DESC`;
+    // Card orders still waiting for payment (or failed) are not real orders yet:
+    // they live on as abandoned carts instead.
+    const rows = await sql`
+      SELECT * FROM orders
+      WHERE payment_status IN ('none', 'paid')
+      ORDER BY created_at DESC
+    `;
     return rows as Order[];
   });
 }

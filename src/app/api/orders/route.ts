@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createOrder, setOrderCheckoutId, type OrderItem } from "@/lib/db";
+import { createOrder, setOrderCheckoutId, upsertCartSession, type OrderItem } from "@/lib/db";
 import { finalizeOrder } from "@/lib/finalizeOrder";
 import { priceOrder } from "@/lib/pricing";
 import { cardPaymentsEnabled, createCheckout } from "@/lib/verifone";
@@ -67,6 +67,19 @@ export async function POST(request: Request) {
     }
 
     try {
+      // Save the cart as a draft first. If the customer never finishes paying it
+      // stays in the admin's abandoned carts; a successful payment marks it done.
+      const sessionId = cartId ?? crypto.randomUUID();
+      await upsertCartSession({
+        id: sessionId,
+        senderName,
+        senderPhone,
+        senderEmail,
+        city,
+        items: priced.items,
+        subtotal: priced.total - priced.deliveryCost + priced.discount,
+      });
+
       const order = await createOrder({
         senderName,
         senderPhone,
@@ -85,7 +98,7 @@ export async function POST(request: Request) {
         deliveryCost: priced.deliveryCost,
         total: priced.total,
         paymentStatus: "awaiting",
-        cartSessionId: cartId,
+        cartSessionId: sessionId,
       });
 
       // Verifone sends the customer back here. On Vercel previews the site URL is
