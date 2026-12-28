@@ -58,10 +58,8 @@ export interface DeliveryZone {
 }
 
 export const deliveryZones: DeliveryZone[] = [
-  { city: "חולון", cost: 0, costLabel: "משלוח חינם", time: "באותו היום בהזמנה עד 14:00" },
-  { city: "בת ים", cost: 20, costLabel: "20 ₪", time: "באותו היום בהזמנה עד 14:00" },
-  { city: "ראשון לציון", cost: 25, costLabel: "25 ₪", time: "באותו היום בהזמנה עד 14:00" },
-  { city: "תל אביב", cost: 35, costLabel: "35 ₪", time: "עד יום עסקים אחד" },
+  { city: "חולון", cost: 30, costLabel: "30 ₪", time: "באותו היום בהזמנה עד 14:00" },
+  { city: "בת ים", cost: 35, costLabel: "35 ₪", time: "באותו היום בהזמנה עד 14:00" },
 ];
 
 export const RUSH_DELIVERY_COST = 30;
