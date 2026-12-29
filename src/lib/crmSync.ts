@@ -54,6 +54,7 @@ export function orderToCrm(o: Order): CrmOrder {
       rush_delivery: o.rush_delivery,
       card_message: o.card_message,
       payment_method: o.payment_method,
+      payment_status: o.payment_status,
       delivery_cost: o.delivery_cost,
     },
     ordered_at: new Date(o.created_at).toISOString(),
