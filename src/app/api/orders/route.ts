@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createOrder, setOrderCheckoutId, upsertCartSession, type OrderItem } from "@/lib/db";
+import { orderToCrm, pushToCrm } from "@/lib/crmSync";
 import { finalizeOrder } from "@/lib/finalizeOrder";
 import { priceOrder } from "@/lib/pricing";
 import { cardPaymentsEnabled, createCheckout } from "@/lib/verifone";
@@ -115,6 +116,8 @@ export async function POST(request: Request) {
         returnUrl: siteUrl ? `${siteUrl}/checkout/payment-return?order=${order.id}` : undefined,
       });
       await setOrderCheckoutId(order.id, checkout.id);
+      // Show the order in the CRM right away as "ממתין" until the payment clears.
+      await pushToCrm({ orders: [orderToCrm(order)] });
 
       return NextResponse.json({ id: order.id, redirectUrl: checkout.url });
     } catch (error) {

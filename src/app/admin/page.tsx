@@ -2,7 +2,8 @@ import Link from "next/link";
 import { listOrders } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import AdminNav from "./AdminNav";
-import StatusBadge from "./StatusBadge";
+import OrderStatusBadge from "./OrderStatusBadge";
+import { orderStatus } from "@/lib/orderStatus";
 import SyncCrmButton from "./SyncCrmButton";
 
 export const dynamic = "force-dynamic";
@@ -35,10 +36,11 @@ export default async function AdminOrdersPage({
   const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
   const todayCount = orders.filter((o) => dayKey(o.created_at) === today).length;
   const weekCount = orders.filter((o) => new Date(o.created_at).getTime() >= weekAgo).length;
-  const revenue = orders.reduce((s, o) => s + o.total, 0);
-  const avg = orders.length ? revenue / orders.length : 0;
-  const pendingCount = orders.filter((o) => !o.fulfilled).length;
-  const doneCount = orders.length - pendingCount;
+  const counted = orders.filter((o) => orderStatus(o) !== "pending");
+  const revenue = counted.reduce((s, o) => s + o.total, 0);
+  const avg = counted.length ? revenue / counted.length : 0;
+  const countStatus = (st: string) => orders.filter((o) => orderStatus(o) === st).length;
+  const inProgressCount = countStatus("inprogress");
   const customers = new Set(orders.map((o) => o.sender_phone)).size;
 
   const stats = [
@@ -52,8 +54,7 @@ export default async function AdminOrdersPage({
 
   const needle = q.trim().toLowerCase();
   const filtered = orders.filter((o) => {
-    if (status === "pending" && o.fulfilled) return false;
-    if (status === "done" && !o.fulfilled) return false;
+    if (["pending", "inprogress", "paid"].includes(status) && orderStatus(o) !== status) return false;
     const key = dayKey(o.created_at);
     if (from && key < from) return false;
     if (to && key > to) return false;
@@ -67,8 +68,9 @@ export default async function AdminOrdersPage({
 
   const tabs = [
     { id: "all", label: "הכל", count: orders.length },
-    { id: "pending", label: "ממתין", count: pendingCount },
-    { id: "done", label: "הושלם", count: doneCount },
+    { id: "pending", label: "ממתין", count: countStatus("pending") },
+    { id: "inprogress", label: "בטיפול", count: inProgressCount },
+    { id: "paid", label: "שולם", count: countStatus("paid") },
   ];
   const tabHref = (id: string) => {
     const p = new URLSearchParams();
@@ -101,9 +103,9 @@ export default async function AdminOrdersPage({
 
       <SyncCrmButton />
 
-      {pendingCount > 0 && (
-        <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-4 py-3 mb-6">
-          יש {pendingCount} הזמנות שממתינות לטיפול
+      {inProgressCount > 0 && (
+        <p className="text-sm text-sky-800 bg-sky-50 rounded-lg px-4 py-3 mb-6">
+          יש {inProgressCount} הזמנות בטיפול
         </p>
       )}
 
@@ -181,7 +183,7 @@ export default async function AdminOrdersPage({
                   <td className="py-3 px-3 text-ink/70">{formatDateTime(o.created_at)}</td>
                   <td className="py-3 px-3 text-ink">{money(o.total)}</td>
                   <td className="py-3 px-3">
-                    <StatusBadge done={o.fulfilled} />
+                    <OrderStatusBadge order={o} />
                   </td>
                   <td className="py-3 px-3 text-end">
                     <Link

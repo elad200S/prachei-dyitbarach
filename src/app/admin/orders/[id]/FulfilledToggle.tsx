@@ -37,7 +37,7 @@ export default function FulfilledToggle({
         fulfilled ? "bg-black/5 text-ink/60" : "bg-ink text-paper"
       }`}
     >
-      {fulfilled ? "החזר לממתין" : "סמן כהושלם"}
+      {fulfilled ? "החזר לבטיפול" : "סמן כשולם"}
     </button>
   );
 }

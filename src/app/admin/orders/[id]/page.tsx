@@ -5,6 +5,8 @@ import { getOrder } from "@/lib/db";
 import { toWhatsAppLink } from "@/lib/contact";
 import { formatDate } from "@/lib/format";
 import FulfilledToggle from "./FulfilledToggle";
+import OrderStatusBadge from "../../OrderStatusBadge";
+import { isCardOrder } from "@/lib/orderStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +30,11 @@ export default async function AdminOrderDetailPage({
       </Link>
 
       <div className="flex items-center justify-between mt-4 mb-8">
-        <h1 className="font-serif text-2xl text-ink">הזמנה #{order.id}</h1>
-        <FulfilledToggle orderId={order.id} initialFulfilled={order.fulfilled} />
+        <h1 className="font-serif text-2xl text-ink flex items-center gap-3">
+          הזמנה #{order.id}
+          <OrderStatusBadge order={order} />
+        </h1>
+        {!isCardOrder(order) && <FulfilledToggle orderId={order.id} initialFulfilled={order.fulfilled} />}
       </div>
 
       <div className="space-y-6 text-sm">
