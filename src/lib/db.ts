@@ -326,7 +326,7 @@ export async function setOrderCheckoutId(id: number, checkoutId: string): Promis
   });
 }
 
-// Moves an order from "awaiting" to "paid". Returns the order only for the
+// Moves an order from "awaiting" (or a declined "failed" one that was retried) to "paid". Returns the order only for the
 // call that made the change, so confirmation emails go out exactly once even
 // if the customer reloads the return page.
 export async function markOrderPaid(id: number, transactionId: string | null): Promise<Order | null> {
@@ -337,7 +337,7 @@ export async function markOrderPaid(id: number, transactionId: string | null): P
       SET payment_status = 'paid',
           payment_method = 'כרטיס אשראי · שולם',
           verifone_transaction_id = ${transactionId}
-      WHERE id = ${id} AND payment_status = 'awaiting'
+      WHERE id = ${id} AND payment_status IN ('awaiting', 'failed')
       RETURNING *
     `;
     return (rows[0] as Order) ?? null;
@@ -351,18 +351,6 @@ export async function markOrderPaymentFailed(id: number): Promise<void> {
       UPDATE orders
       SET payment_status = 'failed', payment_method = 'כרטיס אשראי · התשלום נכשל'
       WHERE id = ${id} AND payment_status = 'awaiting'
-    `;
-  });
-}
-
-// Puts a declined or unpaid card order back to "awaiting" so a new payment attempt can complete it.
-export async function reopenOrderPayment(id: number): Promise<void> {
-  return withSchema(async () => {
-    const sql = getSql();
-    await sql`
-      UPDATE orders
-      SET payment_status = 'awaiting', payment_method = 'כרטיס אשראי · ממתין לתשלום'
-      WHERE id = ${id} AND payment_status IN ('awaiting', 'failed')
     `;
   });
 }

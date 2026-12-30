@@ -20,7 +20,6 @@ async function resolveOutcome(orderId: number, transactionId?: string): Promise<
   const order = await getOrder(orderId);
   if (!order) return { outcome: "failed" };
   if (order.payment_status === "paid") return { outcome: "paid", total: order.total };
-  if (order.payment_status === "failed") return { outcome: "failed" };
   if (!order.verifone_checkout_id) return { outcome: "pending" };
 
   try {
@@ -42,7 +41,8 @@ async function resolveOutcome(orderId: number, transactionId?: string): Promise<
   } catch (error) {
     console.error("Failed to verify payment", error);
   }
-  return { outcome: "pending" };
+  // A declined order stays "failed" until a retry is actually paid.
+  return { outcome: order.payment_status === "failed" ? "failed" : "pending" };
 }
 
 export default async function PaymentReturnPage({

@@ -1,4 +1,4 @@
-import { createOrder, getCartSession, getOrder, reopenOrderPayment, setOrderCheckoutId } from "@/lib/db";
+import { createOrder, getCartSession, getOrder, setOrderCheckoutId } from "@/lib/db";
 import { orderToCrm, pushToCrm } from "@/lib/crmSync";
 import { priceOrder } from "@/lib/pricing";
 import { cardPaymentsEnabled, createCheckout } from "@/lib/verifone";
@@ -96,9 +96,7 @@ export async function createOrderPaymentLink(
     returnUrl: siteUrl ? `${siteUrl}/checkout/payment-return?order=${order.id}` : undefined,
   });
   await setOrderCheckoutId(order.id, checkout.id);
-  await reopenOrderPayment(order.id);
-  const fresh = (await getOrder(order.id)) ?? order;
-  const synced = await pushToCrm({ orders: [orderToCrm(fresh)] });
+  const synced = await pushToCrm({ orders: [orderToCrm(order)] });
 
   return { status: 200, body: { ok: true, order_id: order.id, total: order.total, payment_url: checkout.url, synced } };
 }
