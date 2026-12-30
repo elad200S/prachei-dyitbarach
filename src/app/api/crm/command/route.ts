@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isSignedByCrm } from "@/lib/crmAuth";
 import { cartToCrm, orderToCrm, pushToCrm } from "@/lib/crmSync";
-import { createOrderFromCart } from "@/lib/crmCartOrder";
+import { createOrderFromCart, createOrderPaymentLink } from "@/lib/crmCartOrder";
 import { pushAllToCrm } from "@/lib/crmFullSync";
 import { runPanelCommand } from "@/lib/crmPanel";
 import { deleteProductFromCrm, listProductsForCrm, saveProductFromCrm } from "@/lib/crmProducts";
@@ -99,6 +99,13 @@ export async function POST(request: Request) {
 
     if (action === "cart_create_order") {
       const result = await createOrderFromCart(String(id ?? ""), data);
+      return NextResponse.json(result.body, { status: result.status });
+    }
+
+    if (action === "order_payment_link") {
+      const orderId = Number(id);
+      if (!Number.isInteger(orderId)) return NextResponse.json({ error: "bad id" }, { status: 400 });
+      const result = await createOrderPaymentLink(orderId);
       return NextResponse.json(result.body, { status: result.status });
     }
 

@@ -1,4 +1,4 @@
-import { createOrder, getCartSession, setOrderCheckoutId } from "@/lib/db";
+import { createOrder, getCartSession, getOrder, reopenOrderPayment, setOrderCheckoutId } from "@/lib/db";
 import { orderToCrm, pushToCrm } from "@/lib/crmSync";
 import { priceOrder } from "@/lib/pricing";
 import { cardPaymentsEnabled, createCheckout } from "@/lib/verifone";
@@ -72,4 +72,33 @@ export async function createOrderFromCart(
     status: 200,
     body: { ok: true, order_id: order.id, total: priced.total, payment_url: checkout.url, synced },
   };
+}
+
+// Gives an unpaid or declined card order a fresh secure payment page. Requested from the CRM panel.
+export async function createOrderPaymentLink(
+  orderId: number
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  const order = await getOrder(orderId);
+  if (!order) return { status: 404, body: { error: "not found" } };
+  if (order.payment_status === "none") return { status: 400, body: { error: "זו לא הזמנה בכרטיס אשראי" } };
+  if (order.payment_status === "paid") return { status: 400, body: { error: "ההזמנה כבר שולמה" } };
+  if (!cardPaymentsEnabled()) return { status: 400, body: { error: "תשלום באשראי אינו זמין כרגע" } };
+
+  const siteUrl = (
+    process.env.SITE_URL ??
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "")
+  ).replace(/\/+$/, "");
+  const checkout = await createCheckout({
+    orderId: order.id,
+    totalShekels: order.total,
+    customer: { fullName: order.sender_name, email: order.sender_email, street: order.street, city: order.city },
+    returnUrl: siteUrl ? `${siteUrl}/checkout/payment-return?order=${order.id}` : undefined,
+  });
+  await setOrderCheckoutId(order.id, checkout.id);
+  await reopenOrderPayment(order.id);
+  const fresh = (await getOrder(order.id)) ?? order;
+  const synced = await pushToCrm({ orders: [orderToCrm(fresh)] });
+
+  return { status: 200, body: { ok: true, order_id: order.id, total: order.total, payment_url: checkout.url, synced } };
 }

@@ -355,6 +355,18 @@ export async function markOrderPaymentFailed(id: number): Promise<void> {
   });
 }
 
+// Puts a declined or unpaid card order back to "awaiting" so a new payment attempt can complete it.
+export async function reopenOrderPayment(id: number): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`
+      UPDATE orders
+      SET payment_status = 'awaiting', payment_method = 'כרטיס אשראי · ממתין לתשלום'
+      WHERE id = ${id} AND payment_status IN ('awaiting', 'failed')
+    `;
+  });
+}
+
 export async function listOrders(): Promise<Order[]> {
   return withSchema(async () => {
     const sql = getSql();
