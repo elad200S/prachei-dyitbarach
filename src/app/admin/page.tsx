@@ -36,7 +36,7 @@ export default async function AdminOrdersPage({
   const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
   const todayCount = orders.filter((o) => dayKey(o.created_at) === today).length;
   const weekCount = orders.filter((o) => new Date(o.created_at).getTime() >= weekAgo).length;
-  const counted = orders.filter((o) => orderStatus(o) !== "pending");
+  const counted = orders.filter((o) => !["pending", "failed"].includes(orderStatus(o)));
   const revenue = counted.reduce((s, o) => s + o.total, 0);
   const avg = counted.length ? revenue / counted.length : 0;
   const countStatus = (st: string) => orders.filter((o) => orderStatus(o) === st).length;
@@ -54,7 +54,7 @@ export default async function AdminOrdersPage({
 
   const needle = q.trim().toLowerCase();
   const filtered = orders.filter((o) => {
-    if (["pending", "inprogress", "paid"].includes(status) && orderStatus(o) !== status) return false;
+    if (["pending", "inprogress", "paid", "failed"].includes(status) && orderStatus(o) !== status) return false;
     const key = dayKey(o.created_at);
     if (from && key < from) return false;
     if (to && key > to) return false;
