@@ -29,7 +29,7 @@ async function resolveOutcome(orderId: number, transactionId?: string): Promise<
       ? await verifyTransaction(transactionId, order.id, order.total)
       : await getCheckoutStatus(order.verifone_checkout_id);
     if (status.paid) {
-      const paidOrder = await markOrderPaid(order.id, status.transactionId);
+      const paidOrder = await markOrderPaid(order.id, status.transactionId, status.approvalCode ?? null, status.rrn ?? null);
       // Only the request that flipped the status sends emails / updates the CRM.
       if (paidOrder) await finalizeOrder(paidOrder, paidOrder.cart_session_id);
       return { outcome: "paid", total: order.total };

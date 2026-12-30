@@ -134,7 +134,13 @@ export async function verifyTransaction(
 
   if (FAILED_STATUSES.includes(status)) return { paid: false, failed: true, transactionId: data.id ?? transactionId };
   if (PAID_STATUSES.includes(status) && data.reason_code === "0000" && amountOk) {
-    return { paid: true, failed: false, transactionId: data.id ?? transactionId };
+    return {
+      paid: true,
+      failed: false,
+      transactionId: data.id ?? transactionId,
+      approvalCode: data.authorization_code ?? null,
+      rrn: data.rrn ?? null,
+    };
   }
   return none;
 }
@@ -143,6 +149,20 @@ export interface CheckoutStatus {
   paid: boolean;
   failed: boolean;
   transactionId: string | null;
+  // The acquirer's approval number and retrieval reference, for reconciling with the credit card company.
+  approvalCode?: string | null;
+  rrn?: string | null;
+}
+
+// Reads the approval number (authorization code) and RRN Verifone reports for a transaction.
+export async function readApproval(transactionId: string): Promise<{ approvalCode: string | null; rrn: string | null }> {
+  const res = await fetch(`${apiHost()}/api/v2/transaction/${encodeURIComponent(transactionId)}`, {
+    headers: { Authorization: authHeader() },
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return { approvalCode: null, rrn: null };
+  return { approvalCode: data.authorization_code ?? null, rrn: data.rrn ?? null };
 }
 
 export async function getCheckoutStatus(checkoutId: string): Promise<CheckoutStatus> {
@@ -157,9 +177,12 @@ export async function getCheckoutStatus(checkoutId: string): Promise<CheckoutSta
   const events: { type?: string; id?: string }[] = Array.isArray(data.events) ? data.events : [];
   const success = events.find((e) => e.type === "TRANSACTION_SUCCESS");
   const failed = events.some((e) => e.type === "TRANSACTION_FAILED");
+  const approval = success?.id ? await readApproval(success.id).catch(() => null) : null;
   return {
     paid: Boolean(success),
     failed: !success && failed,
     transactionId: success?.id ?? null,
+    approvalCode: approval?.approvalCode ?? null,
+    rrn: approval?.rrn ?? null,
   };
 }

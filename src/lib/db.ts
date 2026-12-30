@@ -38,6 +38,8 @@ export interface Order {
   payment_status: string;
   verifone_checkout_id: string | null;
   verifone_transaction_id: string | null;
+  approval_code: string | null;
+  rrn: string | null;
   cart_session_id: string | null;
 }
 
@@ -94,6 +96,8 @@ async function ensureSchema() {
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'none'`;
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS verifone_checkout_id TEXT`;
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS verifone_transaction_id TEXT`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approval_code TEXT`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS rrn TEXT`;
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS cart_session_id TEXT`;
 
   await sql`
@@ -329,18 +333,32 @@ export async function setOrderCheckoutId(id: number, checkoutId: string): Promis
 // Moves an order from "awaiting" (or a declined "failed" one that was retried) to "paid". Returns the order only for the
 // call that made the change, so confirmation emails go out exactly once even
 // if the customer reloads the return page.
-export async function markOrderPaid(id: number, transactionId: string | null): Promise<Order | null> {
+export async function markOrderPaid(
+  id: number,
+  transactionId: string | null,
+  approvalCode: string | null = null,
+  rrn: string | null = null
+): Promise<Order | null> {
   return withSchema(async () => {
     const sql = getSql();
     const rows = await sql`
       UPDATE orders
       SET payment_status = 'paid',
           payment_method = 'כרטיס אשראי · שולם',
-          verifone_transaction_id = ${transactionId}
+          verifone_transaction_id = ${transactionId},
+          approval_code = ${approvalCode},
+          rrn = ${rrn}
       WHERE id = ${id} AND payment_status IN ('awaiting', 'failed')
       RETURNING *
     `;
     return (rows[0] as Order) ?? null;
+  });
+}
+
+export async function setOrderApproval(id: number, approvalCode: string | null, rrn: string | null): Promise<void> {
+  return withSchema(async () => {
+    const sql = getSql();
+    await sql`UPDATE orders SET approval_code = ${approvalCode}, rrn = ${rrn} WHERE id = ${id}`;
   });
 }
 

@@ -56,6 +56,9 @@ export function orderToCrm(o: Order): CrmOrder {
       payment_method: o.payment_method,
       payment_status: o.payment_status,
       delivery_cost: o.delivery_cost,
+      approval_code: o.approval_code,
+      rrn: o.rrn,
+      transaction_id: o.verifone_transaction_id,
     },
     ordered_at: new Date(o.created_at).toISOString(),
   };
