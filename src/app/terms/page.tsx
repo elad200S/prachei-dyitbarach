@@ -1,4 +1,5 @@
 import PolicyPage from "@/components/layout/PolicyPage";
+import { CONTACT_EMAIL, PHONE_DISPLAY } from "@/lib/contact";
 
 export const metadata = {
   title: "תקנון האתר | פרחי ד' יתברך",
@@ -13,6 +14,16 @@ export default function TermsPage() {
         ברוכים הבאים לאתר &quot;פרחי ד&apos; יתברך&quot;. הגלישה והרכישה באתר כפופות לתנאים המפורטים
         להלן. יש לקרוא את התקנון בעיון לפני ביצוע הזמנה.
       </p>
+      <section>
+        <h2 className="font-serif text-lg text-ink mb-2">פרטי העסק</h2>
+        <p>
+          פרחי ד&apos; יתברך, עוסק פטור מס&apos; 204172639.
+          <br />
+          כתובת: משה שרת 4, חולון.
+          <br />
+          טלפון: <span dir="ltr">{PHONE_DISPLAY}</span> · אימייל: <span dir="ltr">{CONTACT_EMAIL}</span>
+        </p>
+      </section>
       <section>
         <h2 className="font-serif text-lg text-ink mb-2">הזמנות</h2>
         <p>
@@ -34,6 +45,12 @@ export default function TermsPage() {
           זמני ואזורי המשלוח מפורטים בעמוד &quot;מידע על משלוחים&quot;. החנות אינה אחראית לעיכובים
           הנובעים מגורמים שאינם בשליטתה (כגון תנאי מזג אוויר, פרטי כתובת שגויים או אי-זמינות
           המקבל/ת).
+        </p>
+      </section>
+      <section>
+        <h2 className="font-serif text-lg text-ink mb-2">ביטולים והחזרים</h2>
+        <p>
+          מרגע שהזר נמסר למקבל/ת, ההתקשרות הסתיימה ולא ניתן לבטל את ההזמנה או להחזיר אותה.
         </p>
       </section>
       <section>
