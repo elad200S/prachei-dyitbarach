@@ -17,7 +17,7 @@ export default function TermsPage() {
       <section>
         <h2 className="font-serif text-lg text-ink mb-2">פרטי העסק</h2>
         <p>
-          פרחי ד&apos; יתברך, עוסק פטור מס&apos; 204172639.
+          פרחי ד&apos; יתברך, עוסק מורשה מס&apos; 204172639.
           <br />
           כתובת: משה שרת 4, חולון.
           <br />
