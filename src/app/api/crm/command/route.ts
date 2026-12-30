@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isSignedByCrm } from "@/lib/crmAuth";
 import { cartToCrm, orderToCrm, pushToCrm } from "@/lib/crmSync";
+import { createOrderFromCart } from "@/lib/crmCartOrder";
 import { pushAllToCrm } from "@/lib/crmFullSync";
 import { runPanelCommand } from "@/lib/crmPanel";
 import { deleteProductFromCrm, listProductsForCrm, saveProductFromCrm } from "@/lib/crmProducts";
@@ -94,6 +95,11 @@ export async function POST(request: Request) {
       const cart = await getCartSession(cartId);
       const synced = cart ? await pushToCrm({ carts: [cartToCrm(cart)] }) : false;
       return NextResponse.json({ ok: true, synced });
+    }
+
+    if (action === "cart_create_order") {
+      const result = await createOrderFromCart(String(id ?? ""), data);
+      return NextResponse.json(result.body, { status: result.status });
     }
 
     const panel = await runPanelCommand({ action, id, value, data });
